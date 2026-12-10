@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Namaz Akademisi — Oyunla Öğren</title>
+<style>
+  :root {
+    --bg: #f3f7fc;
+    --card: #ffffff;
+    --ink: #17253b;
+    --muted: #5a6c85;
+    --border: #dce6f4;
+    --pri: #1d5fd6;
+    --pri-dark: #1446a3;
+    --pri-soft: #eaf1ff;
+    --ok: #138a56;
+    --ok-soft: #e6f8ef;
+    --bad: #c93644;
+    --bad-soft: #fdecef;
+    --warn: #c77700;
+    --warn-soft: #fff4df;
+    --purple: #6f42c1;
+    --purple-soft: #f2ecff;
+    --teal: #0b848c;
+    --teal-soft: #e5f8f9;
+    --gold: #d49400;
+    --gold-soft: #fff8de;
+    --radius: 16px;
+    --shadow: 0 6px 20px rgba(23, 37, 59, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100dvh; overflow-x: hidden;
+  }
+  button {
+    font-family: inherit; cursor: pointer; border: none; outline: none;
+    transition: transform .12s ease, background .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  .hidden { display: none !important; }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(135deg, #163d8c, #1d5fd6 60%, #1a78c2);
+    color: #fff; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 4px 14px rgba(17, 45, 102, 0.22);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: rgba(255,255,255,0.18); display: grid; place-items: center;
+    flex-shrink: 0; font-size: 20px;
+  }
+  .brand-text h1 { margin: 0; font-size: 16px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-text span { font-size: 11px; opacity: 0.88; display: block; }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .pill-btn {
+    background: rgba(255,255,255,0.16); color: #fff;
+    padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .pill-btn:hover { background: rgba(255,255,255,0.26); }
+  .pill-btn.gold { background: linear-gradient(135deg, #f6c23e, #e09800); color: #2b1d00; border-color: #ffe08a; }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 14px 12px 34px; }
+
+  /* HERO PROGRESS */
+  .hero {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    padding: 15px; margin-bottom: 16px;
+  }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .student-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--pri-soft); color: var(--pri-dark);
+    padding: 7px 12px; border-radius: 12px; font-weight: 700; font-size: 13px;
+  }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .stat-box {
+    background: #f8fbff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 10px; text-align: center;
+  }
+  .stat-box strong { display: block; font-size: 18px; color: var(--pri-dark); }
+  .stat-box span { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .progress-wrap { margin-top: 10px; }
+  .progress-bar {
+    height: 11px; background: #e6eef9; border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #1d5fd6, #13a86b);
+    border-radius: 999px; transition: width .35s ease;
+  }
+  .full-banner {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+    background: var(--warn-soft); color: #7a4900; border: 1px solid #f4d28b;
+  }
+  .full-banner.done { background: var(--ok-soft); color: #0c5c39; border-color: #9be0be; }
+
+  /* ISLANDS */
+  .island {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px; margin-bottom: 14px;
+  }
+  .island-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
+  .island-title { display: flex; align-items: center; gap: 9px; }
+  .island-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center; font-size: 17px; font-weight: 800; color: #fff;
+    flex-shrink: 0;
+  }
+  .island-title h2 { margin: 0; font-size: 16px; }
+  .island-title p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .mission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .mission-card {
+    background: #fafcff; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+  }
+  .mission-card:hover { border-color: var(--pri); background: #f3f8ff; }
+  .mission-card.perfect { border-color: #34b37a; background: #f2fcf7; }
+  .mission-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .mission-num {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: var(--pri-soft); color: var(--pri-dark);
+  }
+  .mission-score {
+    font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: #eef2f8; color: var(--muted);
+  }
+  .mission-score.ok { background: var(--ok-soft); color: var(--ok); }
+  .mission-score.mid { background: var(--warn-soft); color: var(--warn); }
+  .mission-score.low { background: var(--bad-soft); color: var(--bad); }
+  .mission-card h3 { margin: 0; font-size: 14.5px; color: var(--ink); }
+  .mission-card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.35; flex: 1; }
+  .mission-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--pri); }
+
+  /* GENERAL REPORT CARD */
+  .report-card {
+    background: var(--card); border: 1.5px solid #cbdcf5;
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; margin-top: 16px;
+  }
+  .report-card h2 { margin: 0 0 8px; font-size: 17px; }
+  .report-msg {
+    padding: 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.5;
+    margin-bottom: 12px; font-weight: 600;
+  }
+  .retry-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+  .retry-chip {
+    background: var(--warn-soft); color: #7a4900; border: 1px solid #f0c978;
+    padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #1d5fd6, #1446a3); color: #fff;
+    padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 5px 14px rgba(29, 95, 214, 0.25);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #159960, #0d7447); color: #fff;
+    padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #f2b71d, #d48900); color: #2b1a00;
+    padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-outline {
+    background: #fff; color: var(--ink); border: 1.5px solid var(--border);
+    padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-danger {
+    background: var(--bad-soft); color: var(--bad); border: 1px solid #f5bcc2;
+    padding: 9px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+  }
+
+  /* GAME VIEW */
+  .game-shell {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px; min-height: 72dvh; display: flex; flex-direction: column; gap: 12px;
+  }
+  .game-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .game-title-wrap { display: flex; align-items: center; gap: 8px; }
+  .game-title-wrap h2 { margin: 0; font-size: 16.5px; }
+  .game-meta { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; }
+  .meta-pill {
+    padding: 5px 10px; border-radius: 999px; background: var(--pri-soft); color: var(--pri-dark);
+  }
+  .meta-pill.err { background: var(--bad-soft); color: var(--bad); }
+
+  /* FEEDBACK BOX */
+  .feedback {
+    padding: 11px 13px; border-radius: 12px; font-size: 13.5px; line-height: 1.45;
+    font-weight: 600; border: 1.5px solid var(--border); background: #f7faff; color: var(--ink);
+    display: flex; align-items: flex-start; gap: 9px;
+  }
+  .feedback.ok { background: var(--ok-soft); border-color: #84d9b0; color: #0c5334; }
+  .feedback.bad { background: var(--bad-soft); border-color: #f1a7b0; color: #8c1a26; }
+  .feedback.info { background: var(--pri-soft); border-color: #b4cdfa; color: #123c8a; }
+  .fb-icon { font-size: 18px; line-height: 1.2; flex-shrink: 0; }
+
+  /* SVG STAGE */
+  .svg-box {
+    display: grid; place-items: center; background: #f7faff;
+    border: 1.5px solid #e1ebf8; border-radius: 14px; padding: 8px;
+  }
+  .svg-box svg { width: 100%; height: auto; max-width: 110px; max-height: 110px; display: block; }
+  .svg-lg svg { max-width: 150px; max-height: 150px; }
+  .svg-sm svg { max-width: 68px; max-height: 68px; }
+
+  /* GAME 1 & CLASSIFY */
+  .stage-card {
+    background: linear-gradient(180deg, #ffffff, #f6faff);
+    border: 2px solid #d5e4fa; border-radius: 18px;
+    padding: 18px 14px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .stage-card h3 { margin: 0; font-size: 20px; color: var(--ink); }
+  .stage-card p { margin: 0; font-size: 14px; color: var(--muted); max-width: 480px; line-height: 1.45; }
+  .big-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .big-choice-row.three { grid-template-columns: repeat(3, 1fr); }
+  .choice-btn {
+    padding: 16px 10px; border-radius: 15px; font-size: 15px; font-weight: 800;
+    color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  }
+  .choice-btn small { font-size: 11.5px; font-weight: 600; opacity: 0.92; }
+  .c-blue { background: linear-gradient(135deg, #2563eb, #1745b0); }
+  .c-purple { background: linear-gradient(135deg, #7c3aed, #5621b5); }
+  .c-green { background: linear-gradient(135deg, #109960, #0b6e44); }
+  .c-red { background: linear-gradient(135deg, #dc3545, #a31f2d); }
+  .c-amber { background: linear-gradient(135deg, #d97706, #a85500); }
+  .c-teal { background: linear-gradient(135deg, #0d9488, #08665e); }
+
+  /* MATCHING GRID */
+  .match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    background: #fff; border: 2px solid var(--border); border-radius: 13px;
+    padding: 9px 10px; text-align: left; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px; min-height: 62px;
+    color: var(--ink);
+  }
+  .match-item.selected { border-color: var(--pri); background: var(--pri-soft); box-shadow: 0 0 0 3px rgba(29,95,214,0.18); }
+  .match-item.matched { border-color: #39b57d; background: var(--ok-soft); color: #0c5c39; opacity: 0.72; pointer-events: none; }
+  .match-item.shake { animation: shake .35s; border-color: var(--bad); background: var(--bad-soft); }
+
+  /* MEMORY CARDS */
+  .mem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (min-width: 640px) { .mem-grid { grid-template-columns: repeat(4, 1fr); } }
+  .mem-card {
+    background: linear-gradient(135deg, #1d5fd6, #1746a1);
+    color: #fff; border-radius: 14px; min-height: 112px; padding: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 5px; border: 2px solid transparent;
+    font-size: 12px; font-weight: 700; line-height: 1.25;
+  }
+  .mem-card .back-q { font-size: 28px; font-weight: 900; opacity: 0.9; }
+  .mem-card.open { background: #fff; color: var(--ink); border-color: var(--pri); }
+  .mem-card.solved { background: var(--ok-soft); color: #0d5938; border-color: #35b47a; pointer-events: none; }
+
+  /* VISUAL ORDERING */
+  .mode-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .mode-switch { display: inline-flex; background: #eaf0f8; padding: 3px; border-radius: 11px; }
+  .mode-switch button {
+    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    background: transparent; color: var(--muted);
+  }
+  .mode-switch button.active { background: #fff; color: var(--pri-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .timeline {
+    display: flex; gap: 7px; overflow-x: auto; padding: 6px 2px 8px;
+    scroll-snap-type: x proximity;
+  }
+  .slot {
+    min-width: 84px; width: 84px; flex-shrink: 0;
+    border: 2px dashed #bdd0ea; border-radius: 13px; padding: 6px 5px;
+    background: #f9fbff; text-align: center; font-size: 11px; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    scroll-snap-align: start;
+  }
+  .slot.next { border-color: var(--pri); border-style: solid; background: var(--pri-soft); color: var(--pri-dark); font-weight: 800; }
+  .slot.filled { border-color: #34b37a; border-style: solid; background: var(--ok-soft); color: #0e5837; }
+  .slot-num { font-weight: 900; font-size: 12px; }
+  .order-pool { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (min-width: 640px) { .order-pool { grid-template-columns: repeat(3, 1fr); } }
+  .order-card {
+    background: #fff; border: 2px solid var(--border); border-radius: 14px;
+    padding: 10px 8px; display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 6px; color: var(--ink);
+  }
+  .order-card:hover { border-color: var(--pri); background: #f5f9ff; }
+  .order-card strong { font-size: 12.5px; line-height: 1.25; }
+  .order-card .tag-badge {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: #edf2f9; color: var(--muted);
+  }
+  .tag-farz { background: #fdecef !important; color: #b51f30 !important; }
+  .tag-sunnet { background: #e8f5ff !important; color: #1556a3 !important; }
+  .tag-rekat { background: var(--purple-soft) !important; color: var(--purple) !important; }
+
+  /* CHEST / TOKEN GAMES */
+  .token-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .token-btn {
+    background: #fff; border: 2px solid var(--border); border-radius: 13px;
+    padding: 11px 10px; font-size: 13px; font-weight: 700; color: var(--ink);
+    display: flex; align-items: center; gap: 8px; text-align: left;
+  }
+  .token-btn.picked { border-color: #2fb377; background: var(--ok-soft); color: #0c5837; pointer-events: none; }
+  .token-btn.wrong { animation: shake .35s; border-color: var(--bad); background: var(--bad-soft); }
+
+  /* FILL IN BLANKS WITH WORD TILES */
+  .fill-box {
+    background: #f8fbff; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 15px; font-size: 15px; line-height: 2; font-weight: 600;
+  }
+  .blank-slot {
+    display: inline-block; min-width: 96px; padding: 1px 10px; margin: 0 3px;
+    border-bottom: 2.5px solid var(--pri); background: #eaf1ff; color: var(--pri-dark);
+    border-radius: 8px; text-align: center; font-weight: 800;
+  }
+  .blank-slot.done { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .word-tile {
+    background: #fff; border: 2px solid var(--pri); color: var(--pri-dark);
+    padding: 9px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 800;
+  }
+  .word-tile.used { opacity: 0.38; pointer-events: none; }
+
+  /* SIMULATOR & RUKUN BOARD */
+  .pose-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pose-card {
+    background: #fff; border: 2px solid var(--border); border-radius: 14px;
+    padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    text-align: center; font-size: 12px; font-weight: 800; color: var(--ink);
+  }
+  .pose-card:hover { border-color: var(--pri); background: #f4f8ff; }
+  .pose-card.active-target { border-color: var(--pri); background: var(--pri-soft); }
+  .dua-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px;
+    padding: 8px; border-radius: 12px; border: 2px dashed #bdd0ea; background: #fafcff;
+    align-items: center;
+  }
+  .dua-chip {
+    background: var(--ok-soft); color: #0b5a38; border: 1.5px solid #5ac493;
+    padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+  }
+  .dua-btn {
+    background: #fff; border: 2px solid #c9daf4; color: var(--ink);
+    padding: 9px 12px; border-radius: 11px; font-size: 13px; font-weight: 700;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(15, 29, 53, 0.65); backdrop-filter: blur(4px);
+    display: grid; place-items: center; padding: 14px; overflow-y: auto;
+  }
+  .modal {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 520px;
+    padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    max-height: 92dvh; overflow-y: auto;
+  }
+  .modal.wide { max-width: 720px; }
+  .modal h2 { margin: 0 0 8px; font-size: 19px; }
+  .modal p { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 800; margin-bottom: 5px; color: var(--ink); }
+  .field input {
+    width: 100%; padding: 11px 13px; border-radius: 12px;
+    border: 1.5px solid #cbd9ee; font-size: 15px; font-family: inherit;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(29,95,214,0.14); }
+  .class-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .class-chip {
+    background: #eef4fd; color: var(--pri-dark); border: 1.5px solid #cddff8;
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
+  }
+  .class-chip.active { background: var(--pri); color: #fff; border-color: var(--pri); }
+
+  /* RESULT SUMMARY INSIDE GAME */
+  .result-box {
+    text-align: center; padding: 18px 14px; border-radius: 16px;
+    border: 2px solid var(--border); background: #f9fbff;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .score-circle {
+    width: 104px; height: 104px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 30px; font-weight: 900;
+    border: 6px solid var(--pri); background: #fff; color: var(--pri-dark);
+  }
+  .score-circle.perfect { border-color: #16a063; color: #0e7045; background: var(--ok-soft); }
+  .score-circle.retry { border-color: #e08b00; color: #8c5500; background: var(--warn-soft); }
+
+  /* CERTIFICATE PREVIEW */
+  .cert-preview-wrap {
+    background: #eef3fa; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 10px; text-align: center; margin-bottom: 12px;
+  }
+  .cert-preview-wrap img {
+    width: 100%; max-width: 460px; height: auto; border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.14); display: inline-block;
+  }
+  .cert-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 480px) { .cert-actions { grid-template-columns: 1fr; } }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  
+  /* FULLSCREEN CERT OVERLAY */
+  .fs-overlay {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(10, 18, 32, 0.94);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 12px; gap: 10px;
+  }
+  .fs-overlay img {
+    max-width: 100%; max-height: 82dvh; width: auto; height: auto;
+    border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    background: #fff;
+  }
+  .fs-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+    color: #fff; font-size: 12.5px; text-align: center;
+  }
+  .viewer-warn {
+    background: #fff3cd; color: #7a4b00; border: 1.5px solid #f0c36d;
+    border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45;
+    margin-bottom: 10px; font-weight: 600;
+  }
+  .status-link {
+    display: inline-block; margin-top: 6px; padding: 6px 12px;
+    background: #eaf1ff; color: #1446a3; border-radius: 8px;
+    text-decoration: none; font-weight: 800; border: 1px solid #b8d0fa;
+  }
+
+  /* PRINT ONLY CERTIFICATE */
+  @media print {
+    body * { visibility: hidden !important; }
+    #printCertImg, #printCertImg * { visibility: visible !important; }
+    #printCertImg {
+      display: block !important; position: fixed; inset: 0;
+      width: 100%; height: auto; max-width: 100%; margin: 0; padding: 0;
+    }
+  }
+  #printCertImg { display: none; }
+</style>
+</head>
+<body>
+
+<img id="printCertImg" alt="Katılım Belgesi">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🕌</div>
+    <div class="brand-text">
+      <h1>Namaz Akademisi</h1>
+      <span>5. Sınıf — Oyunla Öğren</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="btnSound" title="Ses Aç/Kapat">🔊</button>
+    <button class="pill-btn" id="btnProfile">👤 <span id="topStudentShort">Öğrenci</span></button>
+    <button class="pill-btn gold" id="btnOpenCert">🏅 Belge</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- HOME VIEW -->
+  <section id="homeView">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="student-chip">🎓 <span id="heroStudent">Misafir Öğrenci</span></div>
+        <button class="btn-outline" id="btnEditProfile" style="padding:6px 10px;font-size:12px;">✏️ Bilgi Değiştir</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><strong id="statAvg">0</strong><span>Genel Ortalama</span></div>
+        <div class="stat-box"><strong id="statFull">0 / 10</strong><span>100 Tam Puan</span></div>
+        <div class="stat-box"><strong id="statPlayed">0 / 10</strong><span>Oynanan Görev</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="heroProgress"></div></div>
+      </div>
+      <div class="full-banner" id="heroBanner">
+        🎯 Hedef: Tüm görevlerde <strong>100 Tam Puan</strong> al! Eksik kalan bölümleri full yapana kadar tekrar oyna.
+      </div>
+    </div>
+
+    <div id="islandsContainer"></div>
+
+    <div class="report-card" id="generalReport">
+      <h2>📊 Genel Değerlendirme &amp; Katılım Belgesi</h2>
+      <div class="report-msg" id="reportComment"></div>
+      <div id="retryContainer"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn-gold" id="btnReportCert">🏅 Katılım Belgesini Hazırla (PNG / PDF)</button>
+        <button class="btn-danger" id="btnResetAll">🔄 Yeni Öğrenci / Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME VIEW -->
+  <section id="gameView" class="hidden">
+    <div class="game-shell">
+      <div class="game-header">
+        <div class="game-title-wrap">
+          <button class="btn-outline" id="btnBackHome" style="padding:7px 11px;font-size:12.5px;">⬅ Harita</button>
+          <h2 id="gameTitle">Görev</h2>
+        </div>
+        <div class="game-meta">
+          <span class="meta-pill" id="gameStepPill">1 / 10</span>
+          <span class="meta-pill err" id="gameMistakePill">Hata: 0</span>
+        </div>
+      </div>
+      <div class="feedback info" id="gameFeedback">
+        <span class="fb-icon">💡</span>
+        <span id="gameFeedbackText">Hazırsan başlayalım!</span>
+      </div>
+      <div id="gameBody"></div>
+    </div>
+  </section>
+</main>
+
+<!-- PROFILE MODAL -->
+<div class="modal-backdrop hidden" id="profileModal">
+  <div class="modal">
+    <h2>👋 Namaz Akademisine Hoş Geldin!</h2>
+    <p>Katılım belgenin doğru hazırlanması için <strong>Ad Soyad</strong> ve <strong>Sınıf</strong> bilgini gir. Bilgilerin bu cihazda saklanır.</p>
+    <div class="field">
+      <label for="inName">Ad Soyad</label>
+      <input id="inName" type="text" placeholder="Örn: Zeynep Yılmaz" maxlength="40">
+    </div>
+    <div class="field">
+      <label for="inClass">Sınıf</label>
+      <input id="inClass" type="text" placeholder="Örn: 5/A" maxlength="16">
+      <div class="class-chips" id="classChips">
+        <button type="button" class="class-chip" data-cls="5/A">5/A</button>
+        <button type="button" class="class-chip" data-cls="5/B">5/B</button>
+        <button type="button" class="class-chip" data-cls="5/C">5/C</button>
+        <button type="button" class="class-chip" data-cls="5/D">5/D</button>
+        <button type="button" class="class-chip" data-cls="5/E">5/E</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button type="button" class="btn-outline hidden" id="btnCancelProfile">Vazgeç</button>
+      <button type="button" class="btn-primary" id="btnSaveProfile">🚀 Başla ve Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- CERTIFICATE MODAL -->
+<div class="modal-backdrop hidden" id="certModal">
+  <div class="modal wide">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <h2 style="margin:0;">🏅 Katılım Belgesi</h2>
+      <button class="btn-outline" id="btnCloseCert" style="padding:6px 11px;">✖ Kapat</button>
+    </div>
+    <div id="viewerWarnBox" class="viewer-warn hidden">
+      ⚠️ <strong>Kısıtlı Dosya Görüntüleyici Algılandı:</strong> Telefonun dahili HTML görüntüleyicisi ("İnternet içeriği") doğrudan indirmeyi engeller. Gerçek indirme için sağ üstteki <strong>⋮ → Chrome ile aç</strong> seçeneğini kullanın veya <strong>🔍 Tam Ekran Belge</strong> butonuna basıp kaydedin.
+    </div>
+    <p id="certSubtitle">Bölüm bölüm puanların ve genel değerlendirmen belgeye işlendi.</p>
+    <div class="cert-preview-wrap">
+      <img id="certPreviewImg" alt="Belge Önizleme">
+    </div>
+    <div class="cert-actions">
+      <button class="btn-success" id="btnDownloadPng">🖼️ Görsel (PNG) İndir</button>
+      <button class="btn-primary" id="btnDownloadPdf">📄 PDF Olarak İndir</button>
+      <button class="btn-gold hidden" id="btnSharePng">📤 WhatsApp / Görsel Paylaş</button>
+      <button class="btn-gold hidden" id="btnSharePdf">📤 WhatsApp / PDF Paylaş</button>
+      <button class="btn-outline" id="btnFullCert">🔍 Tam Ekran Belge</button>
+      <button class="btn-outline" id="btnPrintCert">🖨️ Yazdır</button>
+    </div>
+    <div id="certStatus" style="margin:10px 0 0;font-size:12.5px;color:#0e6c43;font-weight:700;text-align:center;line-height:1.45;"></div>
+  </div>
+</div>
+
+<!-- FULLSCREEN CERTIFICATE VIEWER -->
+<div class="fs-overlay hidden" id="fsCertOverlay">
+  <img id="fsCertImg" alt="Tam Ekran Katılım Belgesi">
+  <div class="fs-bar">
+    <span>💡 Görsele uzun basıp indirebilir veya ekran görüntüsü alabilirsiniz.</span>
+    <button class="btn-outline" id="btnCloseFs" style="padding:7px 14px;">✖ Kapat</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   1. AUDIO ENGINE (100% OFFLINE WEB AUDIO API)
+========================================================= */
+let soundOn = true;
+let audioCtx = null;
+function beep(type){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if(type === 'ok'){
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.21);
+    } else if(type === 'bad'){
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.linearRampToValueAtTime(175, now + 0.16);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.23);
+    } else if(type === 'win'){
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i)=>{
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine'; o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, now + i*0.09);
+        g.gain.setValueAtTime(0.12, now + i*0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i*0.09 + 0.25);
+        o.start(now + i*0.09); o.stop(now + i*0.09 + 0.26);
+      });
+    }
+  }catch(e){}
+}
+
+/* =========================================================
+   2. BUILT-IN EDUCATIONAL SVG ILLUSTRATIONS (CLEAN & CLEAR)
+========================================================= */
+function svgWrap(inner, bg="#eef5ff"){
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="112" height="112" rx="22" fill="${bg}"/>${inner}</svg>`;
+}
+
+const SVGS = {
+  // Namazın Dışındaki 6 Farz
+  hadesten: svgWrap(`<path d="M60 22 C43 46 34 61 34 75 a26 26 0 0 0 52 0 c0-14-9-29-26-53z" fill="#2b8be6"/><path d="M50 76 a10 10 0 0 0 14 9" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="86" cy="36" r="5" fill="#63b3ff"/><circle cx="34" cy="40" r="4" fill="#63b3ff"/>`, "#e8f4ff"),
+  necasetten: svgWrap(`<path d="M36 32 L50 24 L60 32 L70 24 L84 32 L92 48 L78 54 L78 92 L42 92 L42 54 L28 48 Z" fill="#1e88e5"/><path d="M60 44 l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/><circle cx="86" cy="26" r="4" fill="#22c55e"/><circle cx="30" cy="84" r="4" fill="#22c55e"/>`, "#e8faf2"),
+  setriavret: svgWrap(`<path d="M60 20 L92 32 V58 C92 79 77 93 60 100 C43 93 28 79 28 58 V32 Z" fill="#f59e0b"/><path d="M46 58 l10 10 20-22" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`, "#fff6e3"),
+  kible: svgWrap(`<rect x="34" y="34" width="52" height="54" rx="4" fill="#23272f"/><rect x="34" y="46" width="52" height="8" fill="#eab308"/><rect x="65" y="60" width="12" height="22" rx="2" fill="#d99b00"/><path d="M60 14 l7 12 h-14z" fill="#16a34a"/>`, "#eafaf0"),
+  vakit: svgWrap(`<circle cx="60" cy="60" r="36" fill="#fff" stroke="#7c3aed" stroke-width="6"/><line x1="60" y1="60" x2="60" y2="38" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="60" x2="77" y2="68" stroke="#1d5fd6" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="60" r="4.5" fill="#7c3aed"/>`, "#f3eeff"),
+  niyet: svgWrap(`<path d="M60 92 C32 74 24 56 24 44 C24 31 34 24 45 24 C52 24 57 28 60 34 C63 28 68 24 75 24 C86 24 96 31 96 44 C96 56 88 74 60 92Z" fill="#e11d48"/><path d="M48 56 l8 8 18-18" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`, "#fdecef"),
+
+  // Namazın İçindeki 6 Farz
+  iftitah: svgWrap(`<circle cx="60" cy="26" r="10" fill="#1d5fd6"/><rect x="50" y="39" width="20" height="36" rx="8" fill="#1d5fd6"/><line x1="50" y1="45" x2="36" y2="30" stroke="#1d5fd6" stroke-width="6" stroke-linecap="round"/><line x1="70" y1="45" x2="84" y2="30" stroke="#1d5fd6" stroke-width="6" stroke-linecap="round"/><line x1="55" y1="75" x2="55" y2="100" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/><line x1="65" y1="75" x2="65" y2="100" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/><path d="M24 22 l5 4 M96 22 l-5 4" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>`, "#eaf2ff"),
+  kiyam: svgWrap(`<circle cx="60" cy="24" r="10" fill="#0d9488"/><rect x="50" y="37" width="20" height="38" rx="8" fill="#0d9488"/><path d="M50 45 L44 58 L60 60 L76 58 L70 45" stroke="#0f766e" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/><line x1="55" y1="75" x2="55" y2="102" stroke="#115e59" stroke-width="6" stroke-linecap="round"/><line x1="65" y1="75" x2="65" y2="102" stroke="#115e59" stroke-width="6" stroke-linecap="round"/>`, "#e6faf8"),
+  kiraat: svgWrap(`<path d="M24 38 Q42 30 60 40 Q78 30 96 38 V84 Q78 76 60 86 Q42 76 24 84 Z" fill="#fff" stroke="#d97706" stroke-width="4.5"/><line x1="60" y1="40" x2="60" y2="86" stroke="#d97706" stroke-width="3.5"/><line x1="33" y1="52" x2="51" y2="52" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><line x1="33" y1="62" x2="51" y2="62" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><line x1="69" y1="52" x2="87" y2="52" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><line x1="69" y1="62" x2="87" y2="62" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>`, "#fff6e5"),
+  ruku: svgWrap(`<line x1="22" y1="100" x2="98" y2="100" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="48" r="10" fill="#16a34a"/><path d="M44 50 L74 50 L74 96" stroke="#16a34a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="56" y1="53" x2="66" y2="74" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>`, "#eafaf0"),
+  secde: svgWrap(`<line x1="18" y1="96" x2="102" y2="96" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="84" r="9" fill="#92400e"/><path d="M42 82 Q58 46 78 66 L86 91 L66 91" stroke="#b45309" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="42" y1="91" x2="26" y2="91" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>`, "#fdf3e7"),
+  kade: svgWrap(`<line x1="20" y1="98" x2="100" y2="98" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="34" r="10" fill="#7c3aed"/><rect x="50" y="47" width="20" height="30" rx="8" fill="#7c3aed"/><path d="M52 77 L40 93 H80 L68 77" stroke="#5b21b6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="50" y1="57" x2="45" y2="78" stroke="#6d28d9" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="57" x2="75" y2="78" stroke="#6d28d9" stroke-width="5" stroke-linecap="round"/>`, "#f4eeff"),
+  selam: svgWrap(`<line x1="20" y1="98" x2="100" y2="98" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="36" r="10" fill="#0284c7"/><rect x="50" y="49" width="20" height="28" rx="8" fill="#0284c7"/><path d="M52 77 L40 93 H80 L68 77" stroke="#0369a1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M36 36 H22 m5 -6 l-6 6 6 6" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M84 36 H98 m-5 -6 l6 6 -6 6" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`, "#e6f6ff"),
+
+  // Abdest 10 Adım
+  abd_niyet: svgWrap(`<path d="M60 88 C36 72 28 56 28 45 C28 34 37 27 47 27 C53 27 57 30 60 35 C63 30 67 27 73 27 C83 27 92 34 92 45 C92 56 84 72 60 88Z" fill="#2563eb"/><text x="60" y="62" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">NİYET</text>`, "#eaf2ff"),
+  abd_eller: svgWrap(`<path d="M32 76 V48 a4 4 0 0 1 8 0 v14 V40 a4 4 0 0 1 8 0 v20 V44 a4 4 0 0 1 8 0 v32 z" fill="#3b82f6"/><path d="M64 76 V44 a4 4 0 0 1 8 0 v16 V40 a4 4 0 0 1 8 0 v22 V48 a4 4 0 0 1 8 0 v28 z" fill="#60a5fa"/><circle cx="48" cy="26" r="5" fill="#0ea5e9"/><circle cx="72" cy="26" r="5" fill="#0ea5e9"/><circle cx="60" cy="18" r="4" fill="#38bdf8"/>`, "#e8f6ff"),
+  abd_agiz: svgWrap(`<circle cx="60" cy="56" r="32" fill="#fde6c4" stroke="#d97706" stroke-width="3"/><circle cx="48" cy="48" r="3.5" fill="#1e293b"/><circle cx="72" cy="48" r="3.5" fill="#1e293b"/><ellipse cx="60" cy="69" rx="14" ry="8" fill="#2563eb"/><path d="M49 69 Q60 63 71 69" stroke="#bae6fd" stroke-width="3" fill="none"/><circle cx="88" cy="76" r="5" fill="#0ea5e9"/><circle cx="96" cy="64" r="4" fill="#38bdf8"/>`, "#e8f5ff"),
+  abd_burun: svgWrap(`<circle cx="60" cy="58" r="32" fill="#fde6c4" stroke="#d97706" stroke-width="3"/><circle cx="48" cy="48" r="3.5" fill="#1e293b"/><circle cx="72" cy="48" r="3.5" fill="#1e293b"/><path d="M60 48 L55 63 H65 Z" fill="#0284c7"/><path d="M52 75 Q60 80 68 75" stroke="#92400e" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="24" r="5" fill="#0ea5e9"/><path d="M60 32 v10" stroke="#0ea5e9" stroke-width="3.5" stroke-dasharray="3 3"/>`, "#e8f6ff"),
+  abd_yuz: svgWrap(`<circle cx="60" cy="58" r="33" fill="#fde6c4" stroke="#0284c7" stroke-width="5"/><circle cx="48" cy="50" r="3.5" fill="#1e293b"/><circle cx="72" cy="50" r="3.5" fill="#1e293b"/><path d="M49 68 Q60 76 71 68" stroke="#0369a1" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M24 38 q4 -8 8 0 t-8 0 M88 38 q4 -8 8 0 t-8 0" fill="#0ea5e9"/><circle cx="30" cy="78" r="5" fill="#38bdf8"/><circle cx="90" cy="78" r="5" fill="#38bdf8"/>`, "#e0f2fe"),
+  abd_kollar: svgWrap(`<path d="M24 72 L52 44 L86 44" stroke="#2563eb" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="52" cy="44" r="7" fill="#fff"/><circle cx="88" cy="44" r="6" fill="#0ea5e9"/><circle cx="38" cy="34" r="5" fill="#38bdf8"/><circle cx="70" cy="28" r="5" fill="#0ea5e9"/><text x="60" y="96" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">DİRSEKLERLE</text>`, "#e8f2ff"),
+  abd_bas: svgWrap(`<circle cx="60" cy="64" r="28" fill="#fde6c4" stroke="#94a3b8" stroke-width="2.5"/><path d="M32 58 C32 34 88 34 88 58" fill="#1d5fd6"/><path d="M36 32 Q60 18 84 32" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M78 24 l8 8 -8 6" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`, "#e8f4ff"),
+  abd_kulak: svgWrap(`<circle cx="60" cy="60" r="26" fill="#fde6c4" stroke="#cbd5e1" stroke-width="2"/><path d="M34 48 C22 48 22 72 34 72" stroke="#0284c7" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M86 48 C98 48 98 72 86 72" stroke="#0284c7" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="24" cy="34" r="4.5" fill="#38bdf8"/><circle cx="96" cy="34" r="4.5" fill="#38bdf8"/>`, "#e8f6ff"),
+  abd_boyun: svgWrap(`<circle cx="60" cy="38" r="20" fill="#fde6c4"/><rect x="47" y="56" width="26" height="24" rx="8" fill="#0284c7"/><path d="M26 88 Q60 72 94 88" stroke="#64748b" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M34 68 H44 M76 68 H86" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>`, "#eaf5ff"),
+  abd_ayak: svgWrap(`<path d="M44 26 V68 C44 82 54 88 76 88 H92 C96 88 96 76 86 74 L64 68 V26 Z" fill="#16a34a"/><circle cx="52" cy="70" r="6" fill="#fde047"/><circle cx="30" cy="52" r="5" fill="#0ea5e9"/><circle cx="88" cy="50" r="5" fill="#38bdf8"/><text x="60" y="106" text-anchor="middle" fill="#14532d" font-size="11" font-weight="800">TOPUKLARLA</text>`, "#e8faf0"),
+
+  // Gusül & Teyemmüm
+  gusul_dus: svgWrap(`<path d="M36 26 H64 C76 26 82 32 82 42" stroke="#475569" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="45" rx="14" ry="5" fill="#334155"/><line x1="72" y1="56" x2="68" y2="74" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/><line x1="82" y1="56" x2="82" y2="78" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/><line x1="92" y1="56" x2="96" y2="74" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="78" r="14" fill="#0284c7"/><path d="M34 94 H54" stroke="#0284c7" stroke-width="8" stroke-linecap="round"/>`, "#e5f6ff"),
+  tey_toprak: svgWrap(`<ellipse cx="60" cy="86" rx="42" ry="14" fill="#b45309"/><ellipse cx="60" cy="82" rx="36" ry="9" fill="#d97706"/><path d="M36 58 V40 a4 4 0 0 1 8 0 v18 M48 58 V36 a4 4 0 0 1 8 0 v22 M64 58 V36 a4 4 0 0 1 8 0 v22 M76 58 V40 a4 4 0 0 1 8 0 v18" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>`, "#fdf3e3"),
+  tey_silkele: svgWrap(`<rect x="26" y="44" width="28" height="36" rx="10" fill="#d97706"/><rect x="66" y="44" width="28" height="36" rx="10" fill="#b45309"/><path d="M40 28 l-8 8 M80 28 l8 8 M60 22 v12" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/><circle cx="52" cy="92" r="3.5" fill="#b45309"/><circle cx="66" cy="96" r="3" fill="#b45309"/>`, "#fff7e6"),
+  tey_yuz: svgWrap(`<circle cx="60" cy="58" r="30" fill="#fde6c4" stroke="#b45309" stroke-width="5"/><circle cx="49" cy="51" r="3.5" fill="#1e293b"/><circle cx="71" cy="51" r="3.5" fill="#1e293b"/><path d="M50 67 Q60 74 70 67" stroke="#92400e" stroke-width="3.5" fill="none"/><path d="M22 46 Q28 58 22 70 M98 46 Q92 58 98 70" stroke="#d97706" stroke-width="5" fill="none" stroke-linecap="round"/>`, "#fef5e7"),
+  tey_sagkol: svgWrap(`<path d="M24 72 L54 44 L92 44" stroke="#d97706" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="54" cy="44" r="6" fill="#fff"/><text x="60" y="96" text-anchor="middle" fill="#92400e" font-size="13" font-weight="900">SAĞ KOL</text>`, "#fef5e7"),
+  tey_solkol: svgWrap(`<path d="M96 72 L66 44 L28 44" stroke="#b45309" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="66" cy="44" r="6" fill="#fff"/><text x="60" y="96" text-anchor="middle" fill="#78350f" font-size="13" font-weight="900">SOL KOL</text>`, "#fef5e7")
+};
+
+/* =========================================================
+   3. CURRICULUM DATA (MEB 5. SINIF DKAB - 2. ÜNİTE)
+========================================================= */
+const NAMAZ_FARZLARI = [
+  { id:"hadesten", name:"Hadesten Taharet", cat:"dis", svg:SVGS.hadesten, short:"Abdest veya gusülle hazırlanmak", desc:"Abdest alarak veya gerekliyse gusülle namaza hazırlanmak.", tip:"Hadesten taharet namaza başlamadan yapılan manevi temizliktir, bu yüzden dışındaki farzdır." },
+  { id:"necasetten", name:"Necasetten Taharet", cat:"dis", svg:SVGS.necasetten, short:"Yer, beden ve elbiseyi temizlemek", desc:"Namaz kılınan yeri, bedeni ve elbiseyi temiz tutmak.", tip:"Necasetten taharet maddi temizliktir ve namaza başlamadan yapılır (dışındaki farz)." },
+  { id:"setriavret", name:"Setriavret", cat:"dis", svg:SVGS.setriavret, short:"Vücudun gereken yerlerini örtmek", desc:"Namazda vücudun örtülmesi gereken yerlerini örtmek.", tip:"Setriavret namaza durmadan önce yapılan hazırlık şartıdır (dışındaki farz)." },
+  { id:"kible", name:"İstikbalikıble", cat:"dis", svg:SVGS.kible, short:"Kâbe'ye (Kıbleye) yönelmek", desc:"Kıbleye yani Kâbe'nin bulunduğu yöne doğru dönmek.", tip:"İstikbalikıble namaza başlarken Kâbe yönüne dönmektir (dışındaki farz)." },
+  { id:"vakit", name:"Vakit", cat:"dis", svg:SVGS.vakit, short:"Namazın vakti içinde olmak", desc:"Kılınacak namazın vakti içinde olmak.", tip:"Her namaz kendi vakti girdiğinde kılınır; bu bir hazırlık şartıdır (dışındaki farz)." },
+  { id:"niyet", name:"Niyet", cat:"dis", svg:SVGS.niyet, short:"Kılınacak namaza niyet etmek", desc:"Kılınacak namaza kalben ve dil ile niyet etmek.", tip:"Niyet namaza başlamadan hemen önce yapılır, hazırlık şartıdır (dışındaki farz)." },
+
+  { id:"iftitah", name:"İftitah Tekbiri", cat:"ic", svg:SVGS.iftitah, short:"'Allahüekber' diyerek başlamak", desc:"Namaza 'Allahüekber' diyerek başlamak.", tip:"İftitah Tekbiri namazı başlatan ilk kılınış şartıdır (içindeki farz)." },
+  { id:"kiyam", name:"Kıyam", cat:"ic", svg:SVGS.kiyam, short:"Namazda ayakta durmak", desc:"Namazda ayakta durmak.", tip:"Kıyam namazın içinde ayakta durmaktır (içindeki farz)." },
+  { id:"kiraat", name:"Kıraat", cat:"ic", svg:SVGS.kiraat, short:"Namazda Kur'an okumak", desc:"Namazda Kur'an-ı Kerim'den sure veya ayet okumak.", tip:"Kıraat namaz kılarken ayakta Kur'an okumaktır (içindeki farz)." },
+  { id:"ruku", name:"Rükû", cat:"ic", svg:SVGS.ruku, short:"Elleri dizlere koyarak eğilmek", desc:"Elleri dizlere koyarak sırt düz olacak şekilde eğilmek.", tip:"Rükû namazın içindeki hareketlerden biridir (içindeki farz)." },
+  { id:"secde", name:"Secde", cat:"ic", svg:SVGS.secde, short:"Yere kapanarak secde etmek", desc:"Alnı, burnu, avuç içlerini, dizleri ve ayak parmaklarını yere koyarak kapanmak.", tip:"Secde namazın içindeki en önemli rükünlerdendir (içindeki farz)." },
+  { id:"kade", name:"Kadeiahire (Son Oturuş)", cat:"ic", svg:SVGS.kade, short:"Sonunda Tahiyyat kadar oturmak", desc:"Namazın sonunda Tahiyyat duasını okuyacak kadar oturmak.", tip:"Kadeiahire namazın sonundaki oturuştur (içindeki farz)." }
+];
+
+const ABDEST_STEPS = [
+  { n:1, title:"Besmele çekilerek niyet edilir", svg:SVGS.abd_niyet, isFarz:false, fb:"Abdeste her zaman Besmele ve niyetle başlanır." },
+  { n:2, title:"Eller bileklere kadar yıkanır", svg:SVGS.abd_eller, isFarz:false, fb:"Önce eller bileklere kadar güzelce yıkanır." },
+  { n:3, title:"Ağız üç kez suyla çalkalanır", svg:SVGS.abd_agiz, isFarz:false, fb:"Ellerden sonra ağız üç kez suyla çalkalanır." },
+  { n:4, title:"Burun üç kez suyla temizlenir", svg:SVGS.abd_burun, isFarz:false, fb:"Ağızdan sonra burun üç kez suyla temizlenir." },
+  { n:5, title:"Yüz üç kez yıkanır", svg:SVGS.abd_yuz, isFarz:true, fb:"Harika! Yüzü yıkamak abdestin 1. FARZIDIR." },
+  { n:6, title:"Önce sağ, sonra sol kol dirseklerle yıkanır", svg:SVGS.abd_kollar, isFarz:true, fb:"Bravo! Kolları dirseklerle beraber yıkamak abdestin 2. FARZIDIR." },
+  { n:7, title:"Sağ el ıslatılarak baş mesh edilir", svg:SVGS.abd_bas, isFarz:true, fb:"Doğru! Başı mesh etmek abdestin 3. FARZIDIR." },
+  { n:8, title:"Kulakların içi ve arkaları temizlenir", svg:SVGS.abd_kulak, isFarz:false, fb:"Baş meshinden sonra kulakların içi ve arkası temizlenir." },
+  { n:9, title:"Boyun mesh edilir", svg:SVGS.abd_boyun, isFarz:false, fb:"Kulaklardan sonra parmakların arkasıyla boyun mesh edilir." },
+  { n:10, title:"Önce sağ, sonra sol ayak topuklarla yıkanır", svg:SVGS.abd_ayak, isFarz:true, fb:"Mükemmel! Ayakları topuklarla yıkamak abdestin 4. FARZIDIR." }
+];
+
+const ABDEST_FARZ_POOL = [
+  { id:"f1", text:"Yüzü yıkamak", isFarz:true, fb:"Doğru! Yüzü yıkamak abdestin 4 farzından biridir." },
+  { id:"f2", text:"Elleri ve kolları dirseklerle beraber yıkamak", isFarz:true, fb:"Doğru! Kolları dirseklerle birlikte yıkamak abdestin farzıdır." },
+  { id:"f3", text:"Başı mesh etmek", isFarz:true, fb:"Doğru! Başı mesh etmek abdestin 4 farzından biridir." },
+  { id:"f4", text:"Ayakları topuklarla birlikte yıkamak", isFarz:true, fb:"Doğru! Ayakları topuklarla yıkamak abdestin 4 farzından biridir." },
+  { id:"s1", text:"Ağza üç kez su vermek", isFarz:false, fb:"Ağza su vermek abdestte sünnettir; gusülde farzdır!" },
+  { id:"s2", text:"Burna üç kez su çekmek", isFarz:false, fb:"Burna su çekmek abdestte sünnettir; gusülde farzdır!" },
+  { id:"s3", text:"Kulakları ve boynu mesh etmek", isFarz:false, fb:"Kulak ve boyun meshi abdestin sünnetlerindendir, 4 farz içinde değildir." },
+  { id:"s4", text:"Besmele çekip elleri bileklere kadar yıkamak", isFarz:false, fb:"Besmele ve elleri başlangıçta yıkamak abdestin sünnetlerindendir." }
+];
+
+const ABDEST_SHIELD = [
+  { text:"Tuvalet ihtiyacını gidermek", breaks:true, fb:"Tuvalet ihtiyacını gidermek abdesti BOZAR." },
+  { text:"Yellenmek", breaks:true, fb:"Yellenmek abdesti BOZAR." },
+  { text:"Ağız dolusu kusmak", breaks:true, fb:"Ağız dolusu kusmak abdesti BOZAR." },
+  { text:"Bayılmak", breaks:true, fb:"Bayılmak bilinç kaybına yol açtığı için abdesti BOZAR." },
+  { text:"Uyumak", breaks:true, fb:"Uyumak (uzanarak veya yaslanarak) abdesti BOZAR." },
+  { text:"Su içmek veya yemek yemek", breaks:false, fb:"Yemek yemek veya su içmek abdesti BOZMAZ." },
+  { text:"Konuşmak veya gülümsemek", breaks:false, fb:"Namaz dışında konuşmak ya da gülmek abdesti BOZMAZ." },
+  { text:"Terlemek veya ağlamak", breaks:false, fb:"Terlemek ve ağlamak abdesti BOZMAZ." },
+  { text:"Tırnak kesmek", breaks:false, fb:"Tırnak kesmek veya saç taramak abdesti BOZMAZ." },
+  { text:"Kur'an-ı Kerim okumak", breaks:false, fb:"Kur'an okumak abdesti BOZMAZ, aksine abdestle yapılan güzel bir ibadettir." }
+];
+
+const GUSUL_CLASSIFY = [
+  { text:"Ağzı suyla çalkalamak", isFarz:true, fb:"Doğru! Ağzı suyla çalkalamak guslün 3 farzından biridir." },
+  { text:"Burna su çekmek", isFarz:true, fb:"Doğru! Burna su çekmek guslün 3 farzından biridir." },
+  { text:"Bütün vücudu kuru yer kalmayacak şekilde yıkamak", isFarz:true, fb:"Doğru! Vücutta kuru yer bırakmadan yıkanmak guslün farzıdır." },
+  { text:"Gusle başlarken besmele ve niyet etmek", isFarz:false, fb:"Besmele ve niyet etmek gusülde güzel bir başlangıç ve sünnettir; 3 farz içinde yer almaz." },
+  { text:"Önce namaz abdesti almak", isFarz:false, fb:"Gusülden önce namaz abdesti almak sünnet ve tamamlayıcı bir adımdır." },
+  { text:"Suyu önce başa, sonra sağ ve sol omuza dökmek", isFarz:false, fb:"Suyu bu sırayla dökmek guslün sünnetlerindendir." }
+];
+
+const GUSUL_STEPS = [
+  { n:1, title:"Besmele çekilir ve gusle niyet edilir", svg:SVGS.abd_niyet, fb:"Gusle önce Besmele ve niyetle başlanır." },
+  { n:2, title:"Ağız üç defa suyla iyice çalkalanır", svg:SVGS.abd_agiz, fb:"Ağzı suyla çalkalamak guslün 1. FARZIDIR." },
+  { n:3, title:"Burun üç defa suyla iyice temizlenir", svg:SVGS.abd_burun, fb:"Burna su çekmek guslün 2. FARZIDIR." },
+  { n:4, title:"Tüm vücut kuru yer kalmayacak şekilde yıkanır", svg:SVGS.gusul_dus, fb:"Bütün vücudu kuru yer kalmayacak şekilde yıkamak guslün 3. FARZIDIR." },
+  { n:5, title:"Ayaklar yıkanıp temizlenerek gusül tamamlanır", svg:SVGS.abd_ayak, fb:"Tebrikler! Tepeden tırnağa temizlenerek gusül tamamlandı." }
+];
+
+const TEYEMMUM_STEPS = [
+  { n:1, title:"Besmele ile niyet edilir ve eller toprağa sürülür", svg:SVGS.tey_toprak, fb:"Niyet etmek teyemmümün 1. farzıdır; ardından eller temiz toprağa sürülür." },
+  { n:2, title:"Eller hafifçe silkelenir", svg:SVGS.tey_silkele, fb:"Toprağın fazlası dökülsün diye eller birbirine hafifçe vurularak silkelenir." },
+  { n:3, title:"Yüz mesh edilir", svg:SVGS.tey_yuz, fb:"İlk darbeden sonra bütün yüz mesh edilir." },
+  { n:4, title:"Eller tekrar toprağa sürülür (ve silkelenir)", svg:SVGS.tey_toprak, fb:"Kolları mesh etmek için eller ikinci kez temiz toprağa sürülür." },
+  { n:5, title:"Sağ kol dirseklere kadar mesh edilir", svg:SVGS.tey_sagkol, fb:"Önce sağ kol dirsekle beraber mesh edilir." },
+  { n:6, title:"Sol kol dirseklere kadar mesh edilir", svg:SVGS.tey_solkol, fb:"Son olarak sol kol dirsekle beraber mesh edilerek teyemmüm tamamlanır." }
+];
+
+const THREE_CLEAN_ITEMS = [
+  { text:"4 farzı vardır (yüz, kollar, baş, ayaklar)", cat:"abdest", fb:"Yüz, kollar, baş ve ayaklar Abdestin 4 farzıdır." },
+  { text:"3 farzı vardır (ağız, burun, bütün vücut)", cat:"gusul", fb:"Ağız, burun ve tüm vücudu yıkamak Guslün 3 farzıdır." },
+  { text:"2 farzı vardır (niyet, yüz ve kolları mesh)", cat:"teyemmum", fb:"Niyet etmek ile yüz ve kolları mesh etmek Teyemmümün 2 farzıdır." },
+  { text:"Suyun olmadığı veya kullanılamadığı durumlarda alınır", cat:"teyemmum", fb:"Su bulunamadığında ya da sağlık nedeniyle kullanılamadığında Teyemmüm alınır." },
+  { text:"Tepeden tırnağa kuru yer kalmadan yıkanmaya denir", cat:"gusul", fb:"Boy abdesti de denilen bu temizlik Gusüldür." },
+  { text:"Hem abdest hem gusül yerine temiz toprakla alınabilir", cat:"teyemmum", fb:"Teyemmüm hem abdest hem de gusül yerine geçer." },
+  { text:"Başı mesh etmek ve ayakları topuklarla yıkamak farzıdır", cat:"abdest", fb:"Baş meshi ve ayakları yıkamak Abdestin farzlarındandır." },
+  { text:"Suyu kullanmaya engel durum kalkınca kendiliğinden bozulur", cat:"teyemmum", fb:"Su bulunduğunda veya engel kalktığında Teyemmüm bozulur." },
+  { text:"Akıllı ve ergenlik çağına girmiş Müslümanların bazı durumlarda alması farzdır", cat:"gusul", fb:"Bu ifade Gusül (boy abdesti) için geçerlidir." }
+];
+
+const NAMAZ_ORDER_STEPS = [
+  { n:1, rekat:"1. Rekât", title:"Niyet ve İftitah Tekbiri ('Allahüekber')", svg:SVGS.iftitah, fb:"Kıbleye dönülür, niyet edilir ve eller kaldırılarak 'Allahüekber' diyerek namaza başlanır." },
+  { n:2, rekat:"1. Rekât", title:"1. Rekât Kıyam ve Kıraat (Sübhaneke, Fatiha, Sure)", svg:SVGS.kiyam, fb:"Eller bağlanır; Sübhaneke, Euzü-Besmele, Fatiha ve kısa bir sure okunur." },
+  { n:3, rekat:"1. Rekât", title:"1. Rekât Rükû ve Doğrulma", svg:SVGS.ruku, fb:"Rükûda 3 kez 'Sübhâne Rabbiye'l-azîm' denir; 'Semiallahü limen hamideh' ile kalkılır." },
+  { n:4, rekat:"1. Rekât", title:"1. Rekât İki Secde", svg:SVGS.secde, fb:"İki kez secde yapılır; her secdede 3 kez 'Sübhâne Rabbiye'l-a'lâ' denir ve 2. rekâta kalkılır." },
+  { n:5, rekat:"2. Rekât", title:"2. Rekât Kıyam ve Kıraat (Besmele, Fatiha, Sure)", svg:SVGS.kiraat, fb:"2. rekâtta Sübhaneke okunmaz; Besmele, Fatiha ve bir sure okunur." },
+  { n:6, rekat:"2. Rekât", title:"2. Rekât Rükû ve İki Secde", svg:SVGS.secde, fb:"2. rekâtta da rükû ve iki secde yapılıp son oturuşa geçilir." },
+  { n:7, rekat:"Bitiş", title:"Son Oturuş / Kadeiahire (Tahiyyat, Salli, Barik, Rabbena)", svg:SVGS.kade, fb:"Son oturuşta sırasıyla Tahiyyat, Salli, Barik ve Rabbena duaları okunur." },
+  { n:8, rekat:"Bitiş", title:"Sağa ve Sola Selam ('Esselamü aleyküm ve rahmetullah')", svg:SVGS.selam, fb:"Baş önce sağa, sonra sola çevrilerek selam verilir ve namaz tamamlanır!" }
+];
+
+const SIM_SCENES = [
+  {
+    id:"iftitah", title:"1. Namaza Başlama (İftitah Tekbiri)",
+    hint:"Kıbleye dönülür, niyet edilir. Erkekler elleri kulak hizasına, kadınlar omuz hizasına kaldırır.",
+    pose:"iftitah",
+    duas:["Niyet edilir", "Allahüekber"],
+    decoys:["Sübhâne Rabbiye'l-azîm", "Esselamü aleyküm"]
+  },
+  {
+    id:"kiyam", title:"2. Kıyam ve Kıraat (1. Rekât)",
+    hint:"Eller bağlanır (erkekler göbek altında, kadınlar göğüs üstünde) ve ayakta Kur'an okunur.",
+    pose:"kiyam",
+    duas:["Sübhaneke", "Euzü-Besmele", "Fatiha Suresi", "Kısa Sure / Ayet"],
+    decoys:["Tahiyyat Duası"]
+  },
+  {
+    id:"ruku", title:"3. Rükû ve Rükûdan Kalkış",
+    hint:"Eller dizlere konur, sırt düz olacak şekilde eğilinir; sonra doğrulunur.",
+    pose:"ruku",
+    duas:["Allahüekber (eğilirken)", "3x Sübhâne Rabbiye'l-azîm", "Semiallahü limen hamideh", "Rabbenâ lekelhamd"],
+    decoys:["3x Sübhâne Rabbiye'l-a'lâ"]
+  },
+  {
+    id:"secde", title:"4. Secde (İki Kez)",
+    hint:"Alın, burun, avuç içleri, dizler ve ayak parmakları yere konur. İki kez secde yapılır.",
+    pose:"secde",
+    duas:["Allahüekber (secdeye varırken)", "3x Sübhâne Rabbiye'l-a'lâ", "Kısa oturuş + 2. Secde"],
+    decoys:["Semiallahü limen hamideh", "Sübhaneke"]
+  },
+  {
+    id:"kade", title:"5. Son Oturuş (Kadeiahire)",
+    hint:"Namazın sonunda oturulur ve dört dua sırasıyla okunur.",
+    pose:"kade",
+    duas:["Tahiyyat", "Salli", "Barik", "Rabbena"],
+    decoys:["Fatiha Suresi"]
+  },
+  {
+    id:"selam", title:"6. Selam Verip Bitirme",
+    hint:"Baş önce sağa, sonra sola çevrilerek selam verilir ve namaz sona erer.",
+    pose:"selam",
+    duas:["Sağa: Esselamü aleyküm ve rahmetullah", "Sola: Esselamü aleyküm ve rahmetullah"],
+    decoys:["Rabbenâ lekelhamd"]
+  }
+];
+
+const RUKUN_BOARD_TARGETS = [
+  { id:"iftitah", name:"İftitah Tekbiri", svg:SVGS.iftitah },
+  { id:"kiyam", name:"Kıyam & Kıraat", svg:SVGS.kiyam },
+  { id:"ruku", name:"Rükû", svg:SVGS.ruku },
+  { id:"secde", name:"Secde", svg:SVGS.secde },
+  { id:"kade", name:"Son Oturuş", svg:SVGS.kade },
+  { id:"selam", name:"Selam", svg:SVGS.selam }
+];
+
+const RUKUN_BOARD_CLUES = [
+  { text:"Namaza başlarken eller kaldırılıp 'Allahüekber' denir.", target:"iftitah", fb:"Bu hareket İftitah Tekbiridir." },
+  { text:"Erkekler ellerini kulak, kadınlar omuz hizasına kaldırır.", target:"iftitah", fb:"Ellerin kaldırılması İftitah Tekbiri sırasında yapılır." },
+  { text:"1. rekâtta Sübhaneke, Euzü-Besmele, Fatiha ve sure okunur.", target:"kiyam", fb:"Bu dualar ve ayetler Kıyam & Kıraat bölümünde okunur." },
+  { text:"Erkekler elleri göbek altında, kadınlar göğüs üstünde bağlar.", target:"kiyam", fb:"Ayakta el bağlama duruşu Kıyamdır." },
+  { text:"Eller dizlere koyularak eğilinir ve 3 kez 'Sübhâne Rabbiye'l-azîm' denir.", target:"ruku", fb:"Sübhâne Rabbiye'l-azîm Rükûda söylenir." },
+  { text:"Doğrulurken 'Semiallahü limen hamideh', ayakta 'Rabbenâ lekelhamd' denir.", target:"ruku", fb:"Bu zikirler Rükûdan kalkarken söylenir." },
+  { text:"Alın, burun, avuç içleri, dizler ve ayak parmakları yere konur.", target:"secde", fb:"Bu 7 noktanın yere değmesi Secdedir." },
+  { text:"Her birinde 3 kez 'Sübhâne Rabbiye'l-a'lâ' denir ve her rekâtta iki kez yapılır.", target:"secde", fb:"Sübhâne Rabbiye'l-a'lâ Secdede söylenir." },
+  { text:"Sırasıyla Tahiyyat, Salli, Barik ve Rabbena duaları okunur.", target:"kade", fb:"Bu dört dua Son Oturuşta (Kadeiahire) okunur." },
+  { text:"Namazın sonunda en az Tahiyyat okuyacak kadar oturmak farzdır.", target:"kade", fb:"Bu farzın adı Son Oturuş (Kadeiahire) dir." },
+  { text:"Baş önce sağa, sonra sola çevrilir.", target:"selam", fb:"Sağa ve sola baş çevirmek Selam vermektir." },
+  { text:"'Esselamü aleyküm ve rahmetullah' denilerek namaz bitirilir.", target:"selam", fb:"Namaz Selam ile sona erer." }
+];
+
+const MISSIONS = [
+  { id:"g1", num:1, island:1, title:"Dışı mı, İçi mi? (Hızlı Kapı)", desc:"12 farzı görselleriyle Hazırlık ve Kılınış kapılarına ayır." },
+  { id:"g2", num:2, island:1, title:"Farz & Açıklama Zinciri", desc:"Dışındaki ve içindeki farzları açıklamalarıyla eşleştir." },
+  { id:"g3", num:3, island:1, title:"Görsel Hafıza Kartları", desc:"Kartları çevir, farz görseliyle açıklamasını eşleştir." },
+
+  { id:"g4", num:4, island:2, title:"Abdest Görsel Sıralama (10 Adım)", desc:"Abdestin 10 adımını görsellerle sıraya diz (Rehberli / Usta)." },
+  { id:"g5", num:5, island:2, title:"Abdest Farzları & Kalkanı", desc:"4 farzı sandığa topla, sonra 10 durumluk bozar/bozmaz kalkanını koru." },
+
+  { id:"g6", num:6, island:3, title:"Gusül Nedir & Farzları (3 Aşama)", desc:"Tanımı tamamla, 3 farzı ayır ve 5 adımı görsel olarak sırala." },
+  { id:"g7", num:7, island:3, title:"Teyemmüm & Üç Temizlik", desc:"Teyemmümün 6 adımını sırala ve Abdest-Gusül-Teyemmüm podyumunu kur." },
+
+  { id:"g8", num:8, island:4, title:"Namaz Kılınışı Görsel Sıralama", desc:"2 rekât namazın 8 görsel adımını sırayla diz (Rehberli / Usta)." },
+  { id:"g9", num:9, island:4, title:"Adım Adım Namaz Sahnesi", desc:"Her rükünde doğru duruşu seç, okunan dua ve zikirleri sırayla diz." },
+  { id:"g10", num:10, island:4, title:"Rükün & Zikir Eşleştirme", desc:"12 hareket ve dua ipucunu doğru namaz duruşuna gönder." }
+];
+
+const ISLANDS = [
+  { id:1, title:"1. Ada: Namazın 12 Farzı", sub:"Hazırlık (6) ve Kılınış (6) şartlarını görsellerle keşfet", icon:"🧭", color:"#1d5fd6" },
+  { id:2, title:"2. Ada: Abdest Atölyesi", sub:"10 adımda abdest alınışı, 4 farzı ve abdesti bozan durumlar", icon:"💧", color:"#0b848c" },
+  { id:3, title:"3. Ada: Gusül & Teyemmüm", sub:"Boy abdesti, teyemmüm yolculuğu ve üç temizlik farkları", icon:"🌿", color:"#138a56" },
+  { id:4, title:"4. Ada: Namaz Simülatörü", sub:"2 rekât namazın kılınışı, rükünler, ne yapılır ve ne söylenir", icon:"🕌", color:"#6f42c1" }
+];
+
+/* =========================================================
+   4. STATE & STORAGE
+========================================================= */
+const STORAGE_KEY = "namaz_akademisi_v4_state";
+let state = {
+  student: { name:"", cls:"" },
+  scores: {}
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.student) state.student = parsed.student;
+      if(parsed && parsed.scores) state.scores = parsed.scores;
+    }
+  }catch(e){}
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function computeScore(mistakes, penalty){
+  return Math.max(20, 100 - mistakes * penalty);
+}
+
+/* =========================================================
+   5. UI ELEMENTS & HOME RENDERING
+========================================================= */
+const el = id => document.getElementById(id);
+let currentMissionId = null;
+
+function setFeedback(kind, text){
+  const box = el("gameFeedback");
+  box.className = "feedback " + kind;
+  const icons = { ok:"✅", bad:"⚠️", info:"💡" };
+  box.querySelector(".fb-icon").textContent = icons[kind] || "💡";
+  el("gameFeedbackText").textContent = text;
+}
+function setMeta(stepTxt, mistakes){
+  el("gameStepPill").textContent = stepTxt;
+  el("gameMistakePill").textContent = "Hata: " + mistakes;
+}
+
+function getSummaryStats(){
+  const total = MISSIONS.length;
+  let sum = 0, played = 0, full = 0;
+  const incomplete = [];
+  MISSIONS.forEach(m => {
+    const s = state.scores[m.id];
+    if(typeof s === "number"){
+      played++; sum += s;
+      if(s === 100) full++;
+      else incomplete.push(m);
+    } else {
+      incomplete.push(m);
+    }
+  });
+  const avg = Math.round(sum / total);
+  return { total, avg, played, full, incomplete };
+}
+
+function getEvaluationText(stats){
+  if(stats.full === stats.total){
+    return {
+      title: "Altın Mühürlü Üstün Başarı!",
+      bg: "var(--ok-soft)", color: "#0b5837", border: "#7bd6ac",
+      text: "Tebrikler! 10 görevin tamamında 100 TAM PUAN alarak Namaz Akademisi'ni kusursuz bitirdin. Altın mühürlü katılım belgeni hemen indirebilirsin!"
+    };
+  }
+  if(stats.avg >= 80){
+    return {
+      title: "Çok İyi Gidiyorsun — Full İçin Son Adım!",
+      bg: "var(--pri-soft)", color: "#144196", border: "#aac7f8",
+      text: "Harika bir ilerleme kaydettin! Ancak hedefimiz tüm bölümlerde 100 tam puan almak. Aşağıdaki eksik veya 100 altı bölümleri tekrar oynayıp full yapana kadar devam et!"
+    };
+  }
+  if(stats.avg >= 50){
+    return {
+      title: "İyi Başlangıç — Tekrarlarla Güçlen!",
+      bg: "var(--warn-soft)", color: "#7a4900", border: "#f2ca78",
+      text: "Temel bilgileri kavrıyorsun. Hata yaptığın bölümlerdeki geri dönütleri dikkatle okuyarak 100 tam puan yapana kadar tekrar oynamalısın."
+    };
+  }
+  return {
+    title: "Yolculuğa Başladın — Adım Adım 100'e Ulaş!",
+    bg: "#f5f8fd", color: "#2d4363", border: "#cddcf2",
+    text: "Tüm adalardaki görevleri sırayla tamamla ve her görevde 100 tam puan alana kadar tekrar dene. Eğlenerek öğreneceksin!"
+  };
+}
+
+function renderHome(){
+  const name = state.student.name || "Misafir Öğrenci";
+  const cls = state.student.cls ? ` (${state.student.cls})` : "";
+  el("heroStudent").textContent = name + cls;
+  el("topStudentShort").textContent = name.split(" ")[0];
+
+  const st = getSummaryStats();
+  el("statAvg").textContent = st.avg + " / 100";
+  el("statFull").textContent = `${st.full} / ${st.total}`;
+  el("statPlayed").textContent = `${st.played} / ${st.total}`;
+  el("heroProgress").style.width = `${Math.round((st.full / st.total) * 100)}%`;
+
+  const hb = el("heroBanner");
+  if(st.full === st.total){
+    hb.className = "full-banner done";
+    hb.innerHTML = "🏆 <strong>Mükemmel!</strong> Tüm 10 görevde 100 tam puan aldın. Altın mühürlü katılım belgen hazır!";
+  } else {
+    hb.className = "full-banner";
+    hb.innerHTML = `🎯 <strong>Full Hedefi:</strong> ${st.total - st.full} görevde henüz 100 tam puan yok. Tüm bölümleri <strong>100 yapana kadar</strong> tekrar oyna!`;
+  }
+
+  const wrap = el("islandsContainer");
+  wrap.innerHTML = "";
+  ISLANDS.forEach(isl => {
+    const ms = MISSIONS.filter(m => m.island === isl.id);
+    const doneCount = ms.filter(m => state.scores[m.id] === 100).length;
+    const div = document.createElement("div");
+    div.className = "island";
+    div.innerHTML = `
+      <div class="island-head">
+        <div class="island-title">
+          <div class="island-badge" style="background:${isl.color}">${isl.icon}</div>
+          <div><h2>${isl.title}</h2><p>${isl.sub}</p></div>
+        </div>
+        <span class="meta-pill">${doneCount}/${ms.length} Full</span>
+      </div>
+      <div class="mission-grid"></div>
+    `;
+    const grid = div.querySelector(".mission-grid");
+    ms.forEach(m => {
+      const sc = state.scores[m.id];
+      const has = typeof sc === "number";
+      const clsScore = !has ? "" : (sc === 100 ? "ok" : sc >= 70 ? "mid" : "low");
+      const btn = document.createElement("button");
+      btn.className = "mission-card" + (sc === 100 ? " perfect" : "");
+      btn.innerHTML = `
+        <div class="mission-top">
+          <span class="mission-num">Görev ${m.num}</span>
+          <span class="mission-score ${clsScore}">${has ? sc + " Puan" : "Oynanmadı"}</span>
+        </div>
+        <h3>${m.title}</h3>
+        <p>${m.desc}</p>
+        <div class="mission-foot">
+          <span>${sc === 100 ? "✅ 100 Tam Puan!" : has ? "🔁 100 İçin Tekrar Oyna" : "▶ Oyna"}</span>
+          <span>→</span>
+        </div>
+      `;
+      btn.onclick = () => startMission(m.id);
+      grid.appendChild(btn);
+    });
+    wrap.appendChild(div);
+  });
+
+  const ev = getEvaluationText(st);
+  const rc = el("reportComment");
+  rc.style.background = ev.bg;
+  rc.style.color = ev.color;
+  rc.style.border = "1.5px solid " + ev.border;
+  rc.innerHTML = `<strong>${ev.title}</strong><br>${ev.text}`;
+
+  const retryCont = el("retryContainer");
+  if(st.incomplete.length > 0){
+    retryCont.innerHTML = `<div style="font-size:12.5px;font-weight:800;color:var(--muted);">100 Tam Puan Bekleyen Görevler (Dokunup hemen oyna):</div><div class="retry-list"></div>`;
+    const list = retryCont.querySelector(".retry-list");
+    st.incomplete.forEach(m => {
+      const b = document.createElement("button");
+      b.className = "retry-chip";
+      const cur = typeof state.scores[m.id] === "number" ? ` (${state.scores[m.id]}p)` : "";
+      b.textContent = `G${m.num}: ${m.title}${cur}`;
+      b.onclick = () => startMission(m.id);
+      list.appendChild(b);
+    });
+  } else {
+    retryCont.innerHTML = "";
+  }
+}
+
+function showHome(){
+  currentMissionId = null;
+  el("gameView").classList.add("hidden");
+  el("homeView").classList.remove("hidden");
+  renderHome();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function finishMission(missionId, score, mistakes){
+  const prev = state.scores[missionId];
+  if(typeof prev !== "number" || score > prev){
+    state.scores[missionId] = score;
+    saveState();
+  }
+  beep(score === 100 ? "win" : "ok");
+  const isFull = score === 100;
+  let comment = "";
+  if(isFull){
+    comment = "Muhteşem! Hiç hata yapmadan 100 TAM PUAN aldın. Bu konuyu harika öğrendin!";
+  } else if(score >= 80){
+    comment = `Çok yaklaştın (${score} puan, ${mistakes} hata)! Ama kuralımız belli: 100 TAM PUAN yapana kadar tekrar oynayıp kusursuz hale getirmelisin!`;
+  } else if(score >= 55){
+    comment = `İyi çaba (${score} puan, ${mistakes} hata). Geri dönütleri hatırlayarak şimdi tekrar dene ve 100 tam puanı yakala!`;
+  } else {
+    comment = `Bu bölümde biraz daha pratik gerekiyor (${score} puan, ${mistakes} hata). Hiç pes etme, 100 yapana kadar tekrar oyna!`;
+  }
+
+  setFeedback(isFull ? "ok" : "info", isFull ? "Görev 100 tam puanla tamamlandı!" : "100 tam puan için tekrar deneyebilirsin.");
+  const mIndex = MISSIONS.findIndex(m => m.id === missionId);
+  const nextM = MISSIONS[mIndex + 1];
+
+  el("gameBody").innerHTML = `
+    <div class="result-box">
+      <div class="score-circle ${isFull ? 'perfect' : 'retry'}">${score}</div>
+      <h3 style="margin:0;font-size:19px;">${isFull ? '🏆 100 TAM PUAN!' : '🎯 Hedef: 100 Tam Puan!'}</h3>
+      <p style="margin:0;max-width:460px;font-size:14px;line-height:1.5;color:var(--ink);font-weight:600;">${comment}</p>
+      <div style="font-size:12.5px;color:var(--muted);">Bu görevdeki en yüksek puanın: <strong>${state.scores[missionId]} / 100</strong></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;">
+        <button class="btn-primary" id="resRetry">${isFull ? '🔁 Tekrar Oyna' : '🔥 100 Yapana Kadar Tekrar Oyna'}</button>
+        ${nextM ? `<button class="btn-success" id="resNext">➡ Sonraki Görev (G${nextM.num})</button>` : `<button class="btn-gold" id="resCert">🏅 Katılım Belgesini Aç</button>`}
+        <button class="btn-outline" id="resHome">🗺️ Haritaya Dön</button>
+      </div>
+    </div>
+  `;
+  el("resRetry").onclick = () => startMission(missionId);
+  el("resHome").onclick = showHome;
+  if(nextM) el("resNext").onclick = () => startMission(nextM.id);
+  else el("resCert").onclick = openCertModal;
+}
+
+function startMission(id){
+  currentMissionId = id;
+  const m = MISSIONS.find(x => x.id === id);
+  el("homeView").classList.add("hidden");
+  el("gameView").classList.remove("hidden");
+  el("gameTitle").textContent = `Görev ${m.num}: ${m.title}`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const runners = {
+    g1: runG1, g2: runG2, g3: runG3, g4: runG4, g5: runG5,
+    g6: runG6, g7: runG7, g8: runG8, g9: runG9, g10: runG10
+  };
+  runners[id]();
+}
+
+/* =========================================================
+   6. TEN INTERACTIVE GAMES (ZERO MULTIPLE-CHOICE!)
+========================================================= */
+
+function runG1(){
+  const items = shuffle(NAMAZ_FARZLARI);
+  let idx = 0, mistakes = 0;
+  setFeedback("info", "Karttaki farz namaza başlamadan yapılan hazırlık şartı mı (Dışındaki), yoksa namaz kılarken yapılan kılınış şartı mı (İçindeki)?");
+
+  function draw(){
+    if(idx >= items.length) return finishMission("g1", computeScore(mistakes, 8), mistakes);
+    const it = items[idx];
+    setMeta(`${idx+1} / ${items.length}`, mistakes);
+    el("gameBody").innerHTML = `
+      <div class="stage-card">
+        <div class="svg-box svg-lg">${it.svg}</div>
+        <h3>${it.name}</h3>
+        <p>${it.short}</p>
+      </div>
+      <div class="big-choice-row" style="margin-top:12px;">
+        <button class="choice-btn c-blue" id="btnDis">🚪 Hazırlık Şartı<small>(Dışındaki Farz)</small></button>
+        <button class="choice-btn c-purple" id="btnIc">🕌 Kılınış Şartı<small>(İçindeki Farz)</small></button>
+      </div>
+    `;
+    const check = (pick) => {
+      if(pick === it.cat){
+        beep("ok");
+        setFeedback("ok", `Doğru! ${it.tip}`);
+        idx++; draw();
+      } else {
+        beep("bad"); mistakes++;
+        setFeedback("bad", `Yanlış kapı! ${it.tip} Tekrar dene!`);
+        setMeta(`${idx+1} / ${items.length}`, mistakes);
+      }
+    };
+    el("btnDis").onclick = () => check("dis");
+    el("btnIc").onclick = () => check("ic");
+  }
+  draw();
+}
+
+function runG2(){
+  const rounds = [
+    { label:"Tur 1: Dışındaki Farzlar", data: NAMAZ_FARZLARI.filter(x=>x.cat==="dis") },
+    { label:"Tur 2: İçindeki Farzlar", data: NAMAZ_FARZLARI.filter(x=>x.cat==="ic") }
+  ];
+  let rIdx = 0, mistakes = 0;
+
+  function drawRound(){
+    if(rIdx >= rounds.length) return finishMission("g2", computeScore(mistakes, 7), mistakes);
+    const round = rounds[rIdx];
+    const left = shuffle(round.data);
+    const right = shuffle(round.data);
+    let selL = null, selR = null, matched = 0;
+    setFeedback("info", `${round.label}: Sol sütundan bir farza, sağ sütundan onun açıklamasına dokunarak eşleştir.`);
+
+    function render(){
+      setMeta(`${round.label} (${matched}/${left.length})`, mistakes);
+      el("gameBody").innerHTML = `
+        <div class="match-cols">
+          <div class="match-col" id="colL"></div>
+          <div class="match-col" id="colR"></div>
+        </div>
+      `;
+      const colL = el("colL"), colR = el("colR");
+      left.forEach(item => {
+        const b = document.createElement("button");
+        b.className = "match-item" + (item._done ? " matched" : "") + (selL === item.id ? " selected" : "");
+        b.innerHTML = `<div class="svg-box svg-sm" style="padding:3px;flex-shrink:0;">${item.svg}</div><span>${item.name}</span>`;
+        b.onclick = () => { selL = item.id; tryPair(); };
+        colL.appendChild(b);
+      });
+      right.forEach(item => {
+        const b = document.createElement("button");
+        b.className = "match-item" + (item._done ? " matched" : "") + (selR === item.id ? " selected" : "");
+        b.innerHTML = `<span>${item.desc}</span>`;
+        b.onclick = () => { selR = item.id; tryPair(); };
+        colR.appendChild(b);
+      });
+    }
+
+    function tryPair(){
+      if(selL && selR){
+        if(selL === selR){
+          beep("ok");
+          const obj = round.data.find(x => x.id === selL);
+          obj._done = true; matched++;
+          setFeedback("ok", `Eşleşti! ${obj.name}: ${obj.desc}`);
+          selL = null; selR = null;
+          if(matched === left.length){
+            round.data.forEach(x => delete x._done);
+            rIdx++; setTimeout(drawRound, 450);
+          } else render();
+        } else {
+          beep("bad"); mistakes++;
+          const objL = round.data.find(x => x.id === selL);
+          setFeedback("bad", `Bu açıklama "${objL.name}" ile eşleşmiyor. İpucu: ${objL.short}. Tekrar dene!`);
+          selL = null; selR = null;
+          render();
+        }
+      } else render();
+    }
+    round.data.forEach(x => delete x._done);
+    render();
+  }
+  drawRound();
+}
+
+function runG3(){
+  const rounds = [
+    { label:"Tur 1: Hazırlık (Dışındaki) 6 Farz", data: NAMAZ_FARZLARI.filter(x=>x.cat==="dis") },
+    { label:"Tur 2: Kılınış (İçindeki) 6 Farz", data: NAMAZ_FARZLARI.filter(x=>x.cat==="ic") }
+  ];
+  let rIdx = 0, mistakes = 0, lock = false;
+
+  function drawRound(){
+    if(rIdx >= rounds.length) return finishMission("g3", computeScore(mistakes, 4), mistakes);
+    const round = rounds[rIdx];
+    const cards = [];
+    round.data.forEach(it => {
+      cards.push({ uid:it.id+"_img", pair:it.id, kind:"img", name:it.name, svg:it.svg, desc:it.desc, open:false, solved:false });
+      cards.push({ uid:it.id+"_txt", pair:it.id, kind:"txt", name:it.name, short:it.short, desc:it.desc, open:false, solved:false });
+    });
+    const deck = shuffle(cards);
+    let flipped = [], solvedPairs = 0;
+    setFeedback("info", `${round.label}: İki kart aç; farz görseli ile açıklamasını eşleştir!`);
+
+    function render(){
+      setMeta(`${round.label} (${solvedPairs}/6)`, mistakes);
+      const grid = document.createElement("div");
+      grid.className = "mem-grid";
+      deck.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.className = "mem-card" + (c.solved ? " solved" : c.open ? " open" : "");
+        if(c.open || c.solved){
+          if(c.kind === "img"){
+            b.innerHTML = `<div class="svg-box svg-sm" style="padding:2px;">${c.svg}</div><span>${c.name}</span>`;
+          } else {
+            b.innerHTML = `<span style="font-size:11.5px;color:var(--pri-dark);font-weight:800;">AÇIKLAMA</span><span>${c.short}</span>`;
+          }
+        } else {
+          b.innerHTML = `<span class="back-q">?</span><span style="font-size:10.5px;opacity:.85;">Kart ${idx+1}</span>`;
+        }
+        b.onclick = () => onFlip(c);
+        grid.appendChild(b);
+      });
+      el("gameBody").innerHTML = "";
+      el("gameBody").appendChild(grid);
+    }
+
+    function onFlip(card){
+      if(lock || card.open || card.solved) return;
+      card.open = true; flipped.push(card); render();
+      if(flipped.length === 2){
+        const [a, b] = flipped;
+        if(a.pair === b.pair && a.kind !== b.kind){
+          beep("ok");
+          a.solved = b.solved = true; solvedPairs++;
+          setFeedback("ok", `Süper eşleşme! ${a.name}: ${a.desc}`);
+          flipped = []; render();
+          if(solvedPairs === 6){ rIdx++; setTimeout(drawRound, 600); }
+        } else {
+          beep("bad"); mistakes++; lock = true;
+          setFeedback("bad", "Eşleşmedi! Kartların yerini aklında tut ve tekrar dene.");
+          setMeta(`${round.label} (${solvedPairs}/6)`, mistakes);
+          setTimeout(() => {
+            a.open = b.open = false; flipped = []; lock = false; render();
+          }, 850);
+        }
+      }
+    }
+    render();
+  }
+  drawRound();
+}
+
+function mountVisualOrder({ container, steps, allowModeToggle, onMistake, onStepOk, onComplete }){
+  let nextIdx = 0;
+  let visualOnly = false;
+  const pool = shuffle(steps.map((s, i) => ({ ...s, _origIdx:i, _used:false })));
+
+  function render(){
+    container.innerHTML = "";
+    if(allowModeToggle){
+      const mb = document.createElement("div");
+      mb.className = "mode-bar";
+      mb.innerHTML = `
+        <span style="font-size:12.5px;font-weight:800;color:var(--muted);">Sıradaki Adım: <strong style="color:var(--pri-dark);">${nextIdx+1}. Adım</strong></span>
+        <div class="mode-switch">
+          <button type="button" class="${!visualOnly?'active':''}" id="mGuide">📖 Rehberli Mod</button>
+          <button type="button" class="${visualOnly?'active':''}" id="mMaster">👁️ Usta Modu (Sadece Görsel)</button>
+        </div>
+      `;
+      container.appendChild(mb);
+      mb.querySelector("#mGuide").onclick = () => { visualOnly = false; render(); };
+      mb.querySelector("#mMaster").onclick = () => { visualOnly = true; render(); };
+    }
+
+    const tl = document.createElement("div");
+    tl.className = "timeline";
+    steps.forEach((s, i) => {
+      const sl = document.createElement("div");
+      sl.className = "slot" + (i < nextIdx ? " filled" : i === nextIdx ? " next" : "");
+      if(i < nextIdx){
+        sl.innerHTML = `<span class="slot-num">${i+1}. ✓</span><div class="svg-box svg-sm" style="padding:2px;">${s.svg}</div><span style="font-size:10px;line-height:1.15;font-weight:700;">${s.title.slice(0,22)}${s.title.length>22?'…':''}</span>`;
+      } else {
+        sl.innerHTML = `<span class="slot-num">${i+1}. Adım</span><span style="font-size:20px;">${i===nextIdx?'👇':'⬜'}</span><span>${i===nextIdx?'Sıradaki':'Bekliyor'}</span>`;
+      }
+      tl.appendChild(sl);
+    });
+    container.appendChild(tl);
+    const activeSlot = tl.querySelector(".slot.next");
+    if(activeSlot) activeSlot.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+
+    const pg = document.createElement("div");
+    pg.className = "order-pool";
+    pool.filter(p => !p._used).forEach(card => {
+      const b = document.createElement("button");
+      b.className = "order-card";
+      let badgeHtml = "";
+      if(typeof card.isFarz === "boolean" && !visualOnly){
+        badgeHtml = `<span class="tag-badge ${card.isFarz?'tag-farz':'tag-sunnet'}">${card.isFarz?'FARZ':'Sünnet'}</span>`;
+      } else if(card.rekat && !visualOnly){
+        badgeHtml = `<span class="tag-badge tag-rekat">${card.rekat}</span>`;
+      }
+      b.innerHTML = `
+        <div class="svg-box svg-sm" style="padding:4px;">${card.svg}</div>
+        ${visualOnly ? `<strong style="color:var(--muted);font-size:11.5px;">Görsele bak ve seç</strong>` : `<strong>${card.title}</strong>`}
+        ${badgeHtml}
+      `;
+      b.onclick = () => {
+        if(card._origIdx === nextIdx){
+          beep("ok");
+          card._used = true; nextIdx++;
+          onStepOk(card, nextIdx, steps.length);
+          if(nextIdx === steps.length) onComplete();
+          else render();
+        } else {
+          beep("bad");
+          b.classList.add("shake");
+          const expected = steps[nextIdx];
+          onMistake(card, expected, nextIdx + 1);
+          setTimeout(() => b.classList.remove("shake"), 360);
+        }
+      };
+      pg.appendChild(b);
+    });
+    container.appendChild(pg);
+  }
+  render();
+}
+
+function runG4(){
+  let mistakes = 0;
+  setMeta("Adım 1 / 10", 0);
+  setFeedback("info", "Abdestin 10 adımını doğru sıraya diz! İstersen Usta Modu ile sadece görsellere bakarak sıralayabilirsin.");
+  mountVisualOrder({
+    container: el("gameBody"),
+    steps: ABDEST_STEPS,
+    allowModeToggle: true,
+    onStepOk: (card, done, tot) => {
+      setMeta(`Adım ${Math.min(done+1, tot)} / ${tot}`, mistakes);
+      setFeedback("ok", `${done}. Adım doğru! ${card.fb}`);
+    },
+    onMistake: (picked, expected, stepNum) => {
+      mistakes++;
+      setMeta(`Adım ${stepNum} / 10`, mistakes);
+      setFeedback("bad", `Henüz "${picked.title}" sırası değil! ${stepNum}. adımda ne yapılmalı? İpucu: ${expected.title.split(" ").slice(0,3).join(" ")}...`);
+    },
+    onComplete: () => finishMission("g4", computeScore(mistakes, 8), mistakes)
+  });
+}
+
+function runG5(){
+  let mistakes = 0;
+  const pool = shuffle(ABDEST_FARZ_POOL);
+  let found = 0;
+  setFeedback("info", "Aşama 1 / 2 — Abdestin 4 FARZINI bulup Farz Sandığına koy! (Sünnetlere dokunma)");
+
+  function renderStage1(){
+    setMeta(`Aşama 1: ${found}/4 Farz`, mistakes);
+    el("gameBody").innerHTML = `
+      <div style="background:var(--pri-soft);padding:10px 12px;border-radius:12px;font-weight:800;color:var(--pri-dark);margin-bottom:10px;">
+        🧰 Farz Sandığı: ${found} / 4 Farz Toplandı
+      </div>
+      <div class="token-grid" id="farzPool"></div>
+    `;
+    const cont = el("farzPool");
+    pool.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "token-btn" + (item._picked ? " picked" : "");
+      b.innerHTML = `<span style="font-size:18px;">${item._picked ? '✅' : '💧'}</span><span>${item.text}</span>`;
+      b.onclick = () => {
+        if(item.isFarz){
+          beep("ok"); item._picked = true; found++;
+          setFeedback("ok", item.fb);
+          if(found === 4) setTimeout(startStage2, 550);
+          else renderStage1();
+        } else {
+          beep("bad"); mistakes++;
+          b.classList.add("wrong");
+          setFeedback("bad", item.fb);
+          setMeta(`Aşama 1: ${found}/4 Farz`, mistakes);
+          setTimeout(() => b.classList.remove("wrong"), 360);
+        }
+      };
+      cont.appendChild(b);
+    });
+  }
+
+  function startStage2(){
+    const cards = shuffle(ABDEST_SHIELD);
+    let idx = 0;
+    setFeedback("info", "Aşama 2 / 2 — Abdest Kalkanı! Ekrana gelen durum abdesti BOZAR mı, BOZMAZ mı?");
+    function drawS2(){
+      if(idx >= cards.length) return finishMission("g5", computeScore(mistakes, 8), mistakes);
+      const c = cards[idx];
+      setMeta(`Aşama 2: ${idx+1}/${cards.length}`, mistakes);
+      el("gameBody").innerHTML = `
+        <div class="stage-card">
+          <div style="font-size:48px;">🛡️</div>
+          <h3>${c.text}</h3>
+          <p>Bu durum abdesti bozar mı?</p>
+        </div>
+        <div class="big-choice-row" style="margin-top:12px;">
+          <button class="choice-btn c-red" id="bBreaks">❌ Abdesti Bozar</button>
+          <button class="choice-btn c-green" id="bSafe">✅ Abdesti Bozmaz</button>
+        </div>
+      `;
+      const ans = (val) => {
+        if(val === c.breaks){
+          beep("ok"); setFeedback("ok", "Doğru! " + c.fb);
+          idx++; drawS2();
+        } else {
+          beep("bad"); mistakes++;
+          setFeedback("bad", "Dikkat! " + c.fb + " Tekrar seç.");
+          setMeta(`Aşama 2: ${idx+1}/${cards.length}`, mistakes);
+        }
+      };
+      el("bBreaks").onclick = () => ans(true);
+      el("bSafe").onclick = () => ans(false);
+    }
+    drawS2();
+  }
+  renderStage1();
+}
+
+function runG6(){
+  let mistakes = 0;
+  const blanks = [
+    { key:"kuru yer" },
+    { key:"tepeden tırnağa" },
+    { key:"boy abdesti" },
+    { key:"gusül" }
+  ];
+  const tiles = shuffle(["kuru yer", "tepeden tırnağa", "boy abdesti", "gusül", "toprakla", "sadece elleri"]);
+  let bIdx = 0;
+  setFeedback("info", "Aşama 1 / 3 — Gusül Nedir? Doğru kavram taşlarına sırayla dokunarak tanımı tamamla.");
+
+  function renderS1(){
+    setMeta(`Aşama 1: ${bIdx}/4 Boşluk`, mistakes);
+    const slotHtml = (i) => `<span class="blank-slot ${i<bIdx?'done':''}">${i<bIdx ? blanks[i].key : (i===bIdx ? '❓' : '...')}</span>`;
+    el("gameBody").innerHTML = `
+      <div class="fill-box">
+        Vücutta ${slotHtml(0)} kalmayacak şekilde ${slotHtml(1)} yıkanmaya ${slotHtml(2)} veya ${slotHtml(3)} denir.
+      </div>
+      <div class="word-bank" id="wb"></div>
+    `;
+    const wb = el("wb");
+    tiles.forEach(t => {
+      const used = blanks.slice(0, bIdx).some(x => x.key === t);
+      const b = document.createElement("button");
+      b.className = "word-tile" + (used ? " used" : "");
+      b.textContent = t;
+      b.onclick = () => {
+        if(t === blanks[bIdx].key){
+          beep("ok"); bIdx++;
+          setFeedback("ok", `Harika! "${t}" doğru yere yerleşti.`);
+          if(bIdx === blanks.length) setTimeout(startS2, 500);
+          else renderS1();
+        } else {
+          beep("bad"); mistakes++;
+          setFeedback("bad", `"${t}" bu boşluğa uymuyor. Cümleyi baştan okuyup sıradaki boşluğa uygun kavramı seç!`);
+          setMeta(`Aşama 1: ${bIdx}/4 Boşluk`, mistakes);
+        }
+      };
+      wb.appendChild(b);
+    });
+  }
+
+  function startS2(){
+    const items = shuffle(GUSUL_CLASSIFY);
+    let idx = 0;
+    setFeedback("info", "Aşama 2 / 3 — Guslün 3 Farzını ayır! Gelen kart Guslün Farzı mı, yoksa Sünnet / Tamamlayıcı adım mı?");
+    function drawS2(){
+      if(idx >= items.length) return startS3();
+      const it = items[idx];
+      setMeta(`Aşama 2: ${idx+1}/${items.length}`, mistakes);
+      el("gameBody").innerHTML = `
+        <div class="stage-card">
+          <div class="svg-box">${SVGS.gusul_dus}</div>
+          <h3>${it.text}</h3>
+          <p>Gusülde bu adımın hükmü nedir?</p>
+        </div>
+        <div class="big-choice-row" style="margin-top:12px;">
+          <button class="choice-btn c-green" id="gFarz">⭐ Guslün Farzı<small>(3 Farzdan Biri)</small></button>
+          <button class="choice-btn c-blue" id="gSunnet">✨ Sünnet / Tamamlayıcı</button>
+        </div>
+      `;
+      const pick = (val) => {
+        if(val === it.isFarz){
+          beep("ok"); setFeedback("ok", it.fb); idx++; drawS2();
+        } else {
+          beep("bad"); mistakes++;
+          setFeedback("bad", "Yanlış sepet! " + it.fb + " Şimdi doğru sepete gönder.");
+          setMeta(`Aşama 2: ${idx+1}/${items.length}`, mistakes);
+        }
+      };
+      el("gFarz").onclick = () => pick(true);
+      el("gSunnet").onclick = () => pick(false);
+    }
+    drawS2();
+  }
+
+  function startS3(){
+    setMeta("Aşama 3: Adım 1/5", mistakes);
+    setFeedback("info", "Aşama 3 / 3 — Gusül nasıl alınır? 5 adımı görselleriyle doğru sıraya diz!");
+    mountVisualOrder({
+      container: el("gameBody"),
+      steps: GUSUL_STEPS,
+      allowModeToggle: false,
+      onStepOk: (card, done, tot) => {
+        setMeta(`Aşama 3: Adım ${Math.min(done+1, tot)}/${tot}`, mistakes);
+        setFeedback("ok", `${done}. Adım doğru! ${card.fb}`);
+      },
+      onMistake: (picked, expected, stepNum) => {
+        mistakes++;
+        setMeta(`Aşama 3: Adım ${stepNum}/5`, mistakes);
+        setFeedback("bad", `Önce "${expected.title}" gelmeli! Tekrar dene.`);
+      },
+      onComplete: () => finishMission("g6", computeScore(mistakes, 7), mistakes)
+    });
+  }
+
+  renderS1();
+}
+
+function runG7(){
+  let mistakes = 0;
+  setMeta("Aşama 1: Adım 1/6", 0);
+  setFeedback("info", "Aşama 1 / 2 — Teyemmümün 6 adımını doğru sıraya diz! (Unutma: Teyemmümün 2 farzı vardır: 1. Niyet, 2. Yüzü ve kolları mesh etmek.)");
+
+  mountVisualOrder({
+    container: el("gameBody"),
+    steps: TEYEMMUM_STEPS,
+    allowModeToggle: false,
+    onStepOk: (card, done, tot) => {
+      setMeta(`Aşama 1: Adım ${Math.min(done+1, tot)}/${tot}`, mistakes);
+      setFeedback("ok", `${done}. Adım doğru! ${card.fb}`);
+    },
+    onMistake: (picked, expected, stepNum) => {
+      mistakes++;
+      setMeta(`Aşama 1: Adım ${stepNum}/6`, mistakes);
+      setFeedback("bad", `Sıra şaştı! ${stepNum}. adımda: "${expected.title.split(" ").slice(0,3).join(" ")}..." yapılmalı.`);
+    },
+    onComplete: () => setTimeout(startPodium, 450)
+  });
+
+  function startPodium(){
+    const items = shuffle(THREE_CLEAN_ITEMS);
+    let idx = 0;
+    setFeedback("info", "Aşama 2 / 2 — Üç Temizlik Podyumu! Gelen bilgi Abdest, Gusül veya Teyemmüm'den hangisine ait?");
+    function draw(){
+      if(idx >= items.length) return finishMission("g7", computeScore(mistakes, 7), mistakes);
+      const it = items[idx];
+      setMeta(`Aşama 2: ${idx+1}/${items.length}`, mistakes);
+      el("gameBody").innerHTML = `
+        <div class="stage-card">
+          <div style="font-size:42px;">💧🌿🏜️</div>
+          <h3 style="font-size:17px;">${it.text}</h3>
+          <p>Bu özellik hangi temizlik çeşidine aittir?</p>
+        </div>
+        <div class="big-choice-row three" style="margin-top:12px;">
+          <button class="choice-btn c-blue" id="pAbd">💧 Abdest</button>
+          <button class="choice-btn c-teal" id="pGus">🚿 Gusül</button>
+          <button class="choice-btn c-amber" id="pTey">🏜️ Teyemmüm</button>
+        </div>
+      `;
+      const pick = (cat) => {
+        if(cat === it.cat){
+          beep("ok"); setFeedback("ok", "Doğru! " + it.fb); idx++; draw();
+        } else {
+          beep("bad"); mistakes++;
+          setFeedback("bad", "Yanlış podyum! " + it.fb + " Şimdi doğrusunu seç.");
+          setMeta(`Aşama 2: ${idx+1}/${items.length}`, mistakes);
+        }
+      };
+      el("pAbd").onclick = () => pick("abdest");
+      el("pGus").onclick = () => pick("gusul");
+      el("pTey").onclick = () => pick("teyemmum");
+    }
+    draw();
+  }
+}
+
+function runG8(){
+  let mistakes = 0;
+  setMeta("Adım 1 / 8", 0);
+  setFeedback("info", "2 rekâtlık bir namazın (örneğin sabah namazının farzı) kılınışını 8 adımda sıraya diz! Usta Modu ile sadece görsellerden de deneyebilirsin.");
+  mountVisualOrder({
+    container: el("gameBody"),
+    steps: NAMAZ_ORDER_STEPS,
+    allowModeToggle: true,
+    onStepOk: (card, done, tot) => {
+      setMeta(`Adım ${Math.min(done+1, tot)} / ${tot}`, mistakes);
+      setFeedback("ok", `${done}. Adım doğru! ${card.fb}`);
+    },
+    onMistake: (picked, expected, stepNum) => {
+      mistakes++;
+      setMeta(`Adım ${stepNum} / 8`, mistakes);
+      setFeedback("bad", `Henüz bu adım değil! ${stepNum}. adımda (${expected.rekat}) ne yapılır? İpucu: ${expected.title.split(" ").slice(0,3).join(" ")}...`);
+    },
+    onComplete: () => finishMission("g8", computeScore(mistakes, 9), mistakes)
+  });
+}
+
+function runG9(){
+  let sIdx = 0, mistakes = 0;
+
+  function drawScene(){
+    if(sIdx >= SIM_SCENES.length) return finishMission("g9", computeScore(mistakes, 7), mistakes);
+    const sc = SIM_SCENES[sIdx];
+    let poseDone = false;
+    let built = [];
+    const allTokens = shuffle([...sc.duas, ...sc.decoys]);
+    setFeedback("info", `${sc.title}: Önce bu bölümün doğru görsel duruşuna dokun!`);
+
+    function render(){
+      setMeta(`Sahne ${sIdx+1} / ${SIM_SCENES.length}`, mistakes);
+      if(!poseDone){
+        const poses = shuffle(RUKUN_BOARD_TARGETS);
+        el("gameBody").innerHTML = `
+          <div class="stage-card" style="padding:12px;">
+            <h3 style="font-size:17px;">${sc.title}</h3>
+            <p>${sc.hint}</p>
+            <div style="font-size:12.5px;font-weight:800;color:var(--pri-dark);">👇 Doğru duruş görselini seç:</div>
+          </div>
+          <div class="pose-grid" id="pg" style="margin-top:10px;"></div>
+        `;
+        const pg = el("pg");
+        poses.forEach(p => {
+          const b = document.createElement("button");
+          b.className = "pose-card";
+          b.innerHTML = `<div class="svg-box svg-sm" style="padding:4px;">${p.svg}</div><span>${p.name}</span>`;
+          b.onclick = () => {
+            if(p.id === sc.pose){
+              beep("ok"); poseDone = true;
+              setFeedback("ok", `Doğru duruş! Şimdi "${sc.title}" bölümünde söylenen/yapılan adımları SIRAYLA diz.`);
+              render();
+            } else {
+              beep("bad"); mistakes++;
+              setFeedback("bad", `Bu duruş "${p.name}". İpucunu oku: ${sc.hint}`);
+              setMeta(`Sahne ${sIdx+1} / ${SIM_SCENES.length}`, mistakes);
+            }
+          };
+          pg.appendChild(b);
+        });
+      } else {
+        const chosenPose = RUKUN_BOARD_TARGETS.find(x => x.id === sc.pose);
+        el("gameBody").innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;background:#f7faff;padding:10px;border-radius:14px;border:1.5px solid var(--border);">
+            <div class="svg-box svg-sm" style="padding:3px;flex-shrink:0;">${chosenPose.svg}</div>
+            <div>
+              <strong style="font-size:15px;">${sc.title}</strong>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${sc.hint}</div>
+            </div>
+          </div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--pri-dark);margin-top:10px;">
+            Sırayla Dizilenler (${built.length} / ${sc.duas.length}):
+          </div>
+          <div class="dua-strip" id="dStrip">
+            ${built.length ? built.map((d,i)=>`<span class="dua-chip">${i+1}. ${d}</span>`).join("") : `<span style="font-size:12.5px;color:var(--muted);">Aşağıdaki taşlara doğru sırayla dokun...</span>`}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;" id="dPool"></div>
+        `;
+        const dp = el("dPool");
+        allTokens.forEach(tok => {
+          const used = built.includes(tok);
+          const b = document.createElement("button");
+          b.className = "dua-btn";
+          if(used){ b.style.opacity = "0.35"; b.disabled = true; }
+          b.textContent = tok;
+          b.onclick = () => {
+            const expected = sc.duas[built.length];
+            if(tok === expected){
+              beep("ok"); built.push(tok);
+              setFeedback("ok", `Doğru! ${built.length}. sırada "${tok}" var.`);
+              if(built.length === sc.duas.length){
+                sIdx++; setTimeout(drawScene, 550);
+              } else render();
+            } else {
+              beep("bad"); mistakes++;
+              const isDecoy = sc.decoys.includes(tok);
+              setFeedback("bad", isDecoy
+                ? `"${tok}" bu bölümde söylenmez! Dikkatli bak.`
+                : `"${tok}" bu bölümde var ama sırası şimdi değil! ${built.length+1}. sırada ne gelmeli?`);
+              setMeta(`Sahne ${sIdx+1} / ${SIM_SCENES.length}`, mistakes);
+            }
+          };
+          dp.appendChild(b);
+        });
+      }
+    }
+    render();
+  }
+  drawScene();
+}
+
+function runG10(){
+  const clues = shuffle(RUKUN_BOARD_CLUES);
+  let idx = 0, mistakes = 0;
+  setFeedback("info", "Alttaki hareket veya dua ipucunu oku, üstteki 6 namaz duruşundan doğru olana dokunarak gönder!");
+
+  function draw(){
+    if(idx >= clues.length) return finishMission("g10", computeScore(mistakes, 8), mistakes);
+    const cl = clues[idx];
+    setMeta(`İpucu ${idx+1} / ${clues.length}`, mistakes);
+    el("gameBody").innerHTML = `
+      <div class="pose-grid" id="boardTargets"></div>
+      <div class="stage-card" style="margin-top:12px;border-color:var(--pri);background:var(--pri-soft);">
+        <span class="mission-num">İpucu ${idx+1} / ${clues.length}</span>
+        <h3 style="font-size:16.5px;">${cl.text}</h3>
+        <p style="font-size:12.5px;color:var(--pri-dark);font-weight:700;">👆 Yukarıdaki doğru duruşa dokun!</p>
+      </div>
+    `;
+    const bt = el("boardTargets");
+    RUKUN_BOARD_TARGETS.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "pose-card";
+      b.innerHTML = `<div class="svg-box svg-sm" style="padding:3px;">${t.svg}</div><span>${t.name}</span>`;
+      b.onclick = () => {
+        if(t.id === cl.target){
+          beep("ok"); setFeedback("ok", "Harika! " + cl.fb);
+          idx++; draw();
+        } else {
+          beep("bad"); mistakes++;
+          b.classList.add("shake");
+          setFeedback("bad", `Bu "${t.name}" değil. İpucunu tekrar oku ve doğru duruşu seç!`);
+          setMeta(`İpucu ${idx+1} / ${clues.length}`, mistakes);
+          setTimeout(() => b.classList.remove("shake"), 360);
+        }
+      };
+      bt.appendChild(b);
+    });
+  }
+  draw();
+}
+
+/* =========================================================
+   7. CERTIFICATE ENGINE (100% BUG-FREE PNG + REAL PDF 1.4)
+========================================================= */
+let lastCertCanvas = null;
+
+function drawRoundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(" ");
+  let line = "", cy = y;
+  for(let n = 0; n < words.length; n++){
+    const test = line + words[n] + " ";
+    if(ctx.measureText(test).width > maxWidth && n > 0){
+      ctx.fillText(line.trim(), x, cy);
+      line = words[n] + " ";
+      cy += lineHeight;
+    } else line = test;
+  }
+  if(line.trim()) ctx.fillText(line.trim(), x, cy);
+  return cy;
+}
+
+function buildCertificateCanvas(){
+  const W = 1240, H = 1754;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  const st = getSummaryStats();
+  const isGold = st.full === st.total;
+  const studentName = (state.student.name || "Misafir Öğrenci").trim();
+  const studentCls = (state.student.cls || "5. Sınıf").trim();
+  const todayStr = new Date().toLocaleDateString("tr-TR", { day:"2-digit", month:"long", year:"numeric" });
+
+  ctx.fillStyle = isGold ? "#fffdf5" : "#fafdff";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = isGold ? "#c88a00" : "#1d5fd6";
+  ctx.lineWidth = 14;
+  drawRoundRect(ctx, 36, 36, W-72, H-72, 28);
+  ctx.stroke();
+
+  ctx.strokeStyle = isGold ? "#f2cb66" : "#8fb6f5";
+  ctx.lineWidth = 4;
+  drawRoundRect(ctx, 58, 58, W-116, H-116, 20);
+  ctx.stroke();
+
+  const grad = ctx.createLinearGradient(84, 84, W-84, 290);
+  if(isGold){
+    grad.addColorStop(0, "#9c6200"); grad.addColorStop(0.5, "#d49400"); grad.addColorStop(1, "#a86b00");
+  } else {
+    grad.addColorStop(0, "#12377d"); grad.addColorStop(0.5, "#1d5fd6"); grad.addColorStop(1, "#1676bf");
+  }
+  ctx.fillStyle = grad;
+  drawRoundRect(ctx, 84, 84, W-168, 205, 20);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.font = "700 26px Arial, sans-serif";
+  ctx.fillText("5. SINIF DİN KÜLTÜRÜ VE AHLAK BİLGİSİ • NAMAZ AKADEMİSİ", W/2, 146);
+
+  ctx.font = "900 54px Arial, sans-serif";
+  ctx.fillText(isGold ? "ÜSTÜN BAŞARI VE KATILIM BELGESİ" : "KATILIM VE BAŞARI BELGESİ", W/2, 218);
+
+  ctx.font = "600 23px Arial, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.fillText("Oyunla Öğrenme Etkinliği Değerlendirme Raporu", W/2, 260);
+
+  ctx.fillStyle = isGold ? "#fff6d8" : "#edf4ff";
+  ctx.strokeStyle = isGold ? "#e8bd55" : "#bfd6fa";
+  ctx.lineWidth = 3;
+  drawRoundRect(ctx, 84, 320, W-168, 175, 18);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#526580";
+  ctx.font = "700 22px Arial, sans-serif";
+  ctx.fillText("ÖĞRENCİ BİLGİLERİ", W/2, 362);
+
+  ctx.fillStyle = "#122136";
+  ctx.font = "900 46px Arial, sans-serif";
+  ctx.fillText(studentName.toUpperCase(), W/2, 422);
+
+  ctx.fillStyle = isGold ? "#8a5600" : "#1446a3";
+  ctx.font = "700 26px Arial, sans-serif";
+  ctx.fillText(`Sınıf: ${studentCls}   •   Tarih: ${todayStr}`, W/2, 468);
+
+  const kpis = [
+    { lbl:"GENEL ORTALAMA", val:`${st.avg} / 100`, col: isGold ? "#b87a00" : "#1d5fd6" },
+    { lbl:"100 TAM PUAN", val:`${st.full} / ${st.total}`, col:"#138a56" },
+    { lbl:"TAMAMLANAN GÖREV", val:`${st.played} / ${st.total}`, col:"#6f42c1" }
+  ];
+  const kw = (W - 168 - 40) / 3;
+  kpis.forEach((k, i) => {
+    const kx = 84 + i * (kw + 20);
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#d5e2f4";
+    ctx.lineWidth = 2.5;
+    drawRoundRect(ctx, kx, 520, kw, 118, 16);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#5d708a";
+    ctx.font = "700 20px Arial, sans-serif";
+    ctx.fillText(k.lbl, kx + kw/2, 560);
+
+    ctx.fillStyle = k.col;
+    ctx.font = "900 40px Arial, sans-serif";
+    ctx.fillText(k.val, kx + kw/2, 612);
+  });
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#17253b";
+  ctx.font = "800 28px Arial, sans-serif";
+  ctx.fillText("BÖLÜM BÖLÜM PUAN TABLOSU", 92, 688);
+
+  const tx = 84, ty = 706, tw = W - 168, rh = 58;
+  ctx.fillStyle = isGold ? "#9c6200" : "#19489e";
+  drawRoundRect(ctx, tx, ty, tw, 52, 12);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 21px Arial, sans-serif";
+  ctx.fillText("No", tx + 22, ty + 34);
+  ctx.fillText("Etkinlik / Görev Adı", tx + 96, ty + 34);
+  ctx.textAlign = "center";
+  ctx.fillText("Puan", tx + tw - 230, ty + 34);
+  ctx.fillText("Durum", tx + tw - 95, ty + 34);
+
+  MISSIONS.forEach((m, idx) => {
+    const ry = ty + 56 + idx * rh;
+    const sc = state.scores[m.id];
+    const has = typeof sc === "number";
+    ctx.fillStyle = idx % 2 === 0 ? "#ffffff" : "#f4f8fe";
+    ctx.fillRect(tx + 2, ry, tw - 4, rh - 2);
+    ctx.strokeStyle = "#e1ebf8";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(tx + 2, ry, tw - 4, rh - 2);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#4b5e78";
+    ctx.font = "800 21px Arial, sans-serif";
+    ctx.fillText(`G${m.num}`, tx + 22, ry + 37);
+
+    ctx.fillStyle = "#17253b";
+    ctx.font = "700 22px Arial, sans-serif";
+    ctx.fillText(m.title, tx + 96, ry + 37);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = !has ? "#8a99ad" : sc === 100 ? "#107a4b" : sc >= 70 ? "#b86b00" : "#c02c3a";
+    ctx.font = "900 23px Arial, sans-serif";
+    ctx.fillText(has ? `${sc} / 100` : "—", tx + tw - 230, ry + 37);
+
+    const statusTxt = !has ? "Bekliyor" : sc === 100 ? "★ FULL" : "Tekrar Gerekli";
+    ctx.fillStyle = !has ? "#eef2f7" : sc === 100 ? "#dff7eb" : "#fff2d6";
+    drawRoundRect(ctx, tx + tw - 168, ry + 11, 148, 36, 18);
+    ctx.fill();
+    ctx.fillStyle = !has ? "#64748b" : sc === 100 ? "#0e6b41" : "#8c5300";
+    ctx.font = "800 18px Arial, sans-serif";
+    ctx.fillText(statusTxt, tx + tw - 94, ry + 35);
+  });
+
+  const evalY = ty + 56 + MISSIONS.length * rh + 24;
+  const ev = getEvaluationText(st);
+  ctx.fillStyle = isGold ? "#fff6d8" : "#eef5ff";
+  ctx.strokeStyle = isGold ? "#e2b240" : "#b8d2f8";
+  ctx.lineWidth = 2.5;
+  drawRoundRect(ctx, 84, evalY, W-168, 155, 16);
+  ctx.fill(); ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = isGold ? "#8a5600" : "#1446a3";
+  ctx.font = "800 24px Arial, sans-serif";
+  ctx.fillText("DEĞERLENDİRME YORUMU: " + ev.title, 112, evalY + 42);
+
+  ctx.fillStyle = "#22344d";
+  ctx.font = "600 22px Arial, sans-serif";
+  wrapText(ctx, ev.text, 112, evalY + 80, W - 224, 32);
+
+  const footY = H - 155;
+  ctx.save();
+  ctx.translate(W - 190, footY + 10);
+  ctx.fillStyle = isGold ? "#e5a300" : "#1d5fd6";
+  ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+  ctx.font = "900 20px Arial, sans-serif";
+  ctx.fillText(isGold ? "ALTIN" : "ONAY", 0, -8);
+  ctx.font = "800 18px Arial, sans-serif";
+  ctx.fillText(isGold ? "MÜHÜR" : "MÜHRÜ", 0, 16);
+  ctx.font = "700 16px Arial, sans-serif";
+  ctx.fillText(`${st.avg} PUAN`, 0, 38);
+  ctx.restore();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#17253b";
+  ctx.font = "800 23px Arial, sans-serif";
+  ctx.fillText("Din Kültürü ve Ahlak Bilgisi", 110, footY);
+  ctx.fillStyle = "#5a6c85";
+  ctx.font = "600 20px Arial, sans-serif";
+  ctx.fillText("Namaz Akademisi İnteraktif Öğrenme Platformu", 110, footY + 34);
+
+  return c;
+}
+
+function dataUrlToUint8Array(dataUrl){
+  const base64 = dataUrl.split(",")[1];
+  const binStr = atob(base64);
+  const bytes = new Uint8Array(binStr.length);
+  for(let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  return bytes;
+}
+
+function generatePdfBlobFromCanvas(canvas){
+  const jpegUrl = canvas.toDataURL("image/jpeg", 0.92);
+  const jpegBytes = dataUrlToUint8Array(jpegUrl);
+  const enc = new TextEncoder();
+  const s2b = s => enc.encode(s);
+
+  const pageW = 595.28, pageH = 841.89;
+  const contentStream = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q\n`;
+  const contentBytes = s2b(contentStream);
+
+  const chunks = [];
+  let offset = 0;
+  const push = (u8) => { chunks.push(u8); offset += u8.length; };
+
+  push(new Uint8Array([0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x34,0x0A,0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+
+  const offsets = [0];
+  offsets.push(offset);
+  push(s2b("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"));
+
+  offsets.push(offset);
+  push(s2b("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"));
+
+  offsets.push(offset);
+  push(s2b(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`));
+
+  offsets.push(offset);
+  push(s2b(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`));
+  push(jpegBytes);
+  push(s2b("\nendstream\nendobj\n"));
+
+  offsets.push(offset);
+  push(s2b(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`));
+  push(contentBytes);
+  push(s2b("endstream\nendobj\n"));
+
+  const xrefPos = offset;
+  let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+  for(let i = 1; i < offsets.length; i++){
+    xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  }
+  xref += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+  push(s2b(xref));
+
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+function safeFileSlug(str){
+  return (str || "ogrenci")
+    .toLowerCase()
+    .replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s")
+    .replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c")
+    .replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") || "ogrenci";
+}
+
+let activeBlobUrls = [];
+function clearOldBlobUrls(){
+  activeBlobUrls.forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
+  activeBlobUrls = [];
+}
+
+function isRestrictedMobileViewer(){
+  const proto = window.location.protocol;
+  const ua = navigator.userAgent || "";
+  if(proto === "content:") return true;
+  if(/Android/i.test(ua) && /; wv\)/i.test(ua)) return true;
+  if(proto === "file:" && /Android/i.test(ua) && !/Chrome\/[0-9]+/i.test(ua)) return true;
+  return false;
+}
+
+function createPngBlobSync(canvas){
+  const bytes = dataUrlToUint8Array(canvas.toDataURL("image/png"));
+  return new Blob([bytes], { type: "image/png" });
+}
+
+function triggerBlobDownload(blob, filename){
+  const url = URL.createObjectURL(blob);
+  activeBlobUrls.push(url);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    try{ document.body.removeChild(a); }catch(e){}
+  }, 1500);
+  return url;
+}
+
+function showDownloadFeedback(kind, filename, blobUrl){
+  const stEl = el("certStatus");
+  if(isRestrictedMobileViewer()){
+    stEl.style.color = "#8c5300";
+    stEl.innerHTML = `⚠️ Telefonun kısıtlı HTML görüntüleyicisi indirmeyi engellemiş olabilir. Sağ üstten <strong>⋮ → Chrome ile aç</strong> yapın veya <strong>🔍 Tam Ekran Belge</strong> butonunu kullanın.`;
+    return;
+  }
+  stEl.style.color = "#0e6c43";
+  stEl.innerHTML = `✅ <strong>${kind}</strong> indirildi: <code>${filename}</code> (Telefonun <strong>İndirilenler / Dosyalar</strong> klasörüne bakın).<br><a class="status-link" href="${blobUrl}" download="${filename}" target="_blank" rel="noopener">📥 Otomatik inmediyse buraya dokun</a>`;
+}
+
+function openCertModal(){
+  clearOldBlobUrls();
+  lastCertCanvas = buildCertificateCanvas();
+  const dataUrl = lastCertCanvas.toDataURL("image/png");
+  el("certPreviewImg").src = dataUrl;
+  el("printCertImg").src = dataUrl;
+  el("fsCertImg").src = dataUrl;
+  el("certStatus").innerHTML = "";
+
+  el("viewerWarnBox").classList.toggle("hidden", !isRestrictedMobileViewer());
+
+  const st = getSummaryStats();
+  el("certSubtitle").textContent = st.full === st.total
+    ? "Tebrikler! 10/10 Full yaptığın için Altın Mühürlü Üstün Başarı Belgesi oluşturuldu."
+    : `Şu an ${st.full}/${st.total} görevde 100 tam puanın var. Belgeni hemen indirebilir veya eksik bölümleri 100 yapıp Altın Mühür kazanabilirsin.`;
+
+  // Check file share support (WhatsApp / Save to Files / Gallery)
+  let canShareFiles = false;
+  try{
+    if(navigator.canShare && typeof File !== "undefined"){
+      const testFile = new File([new Uint8Array([1])], "test.png", { type:"image/png" });
+      canShareFiles = navigator.canShare({ files:[testFile] });
+    }
+  }catch(e){}
+  el("btnSharePng").classList.toggle("hidden", !canShareFiles);
+  el("btnSharePdf").classList.toggle("hidden", !canShareFiles);
+
+  el("certModal").classList.remove("hidden");
+}
+
+/* =========================================================
+   8. EVENT LISTENERS & INIT
+========================================================= */
+el("btnSound").onclick = () => {
+  soundOn = !soundOn;
+  el("btnSound").textContent = soundOn ? "🔊" : "🔇";
+};
+el("btnBackHome").onclick = showHome;
+el("btnOpenCert").onclick = openCertModal;
+el("btnReportCert").onclick = openCertModal;
+el("btnCloseCert").onclick = () => el("certModal").classList.add("hidden");
+el("btnFullCert").onclick = () => {
+  if(!lastCertCanvas) lastCertCanvas = buildCertificateCanvas();
+  el("fsCertImg").src = lastCertCanvas.toDataURL("image/png");
+  el("fsCertOverlay").classList.remove("hidden");
+};
+el("btnCloseFs").onclick = () => el("fsCertOverlay").classList.add("hidden");
+el("certPreviewImg").onclick = () => el("btnFullCert").click();
+
+el("btnDownloadPng").onclick = () => {
+  try{
+    if(!lastCertCanvas) lastCertCanvas = buildCertificateCanvas();
+    const fname = `namaz_akademisi_belge_${safeFileSlug(state.student.name)}.png`;
+    const pngBlob = createPngBlobSync(lastCertCanvas);
+    const url = triggerBlobDownload(pngBlob, fname);
+    showDownloadFeedback("Görsel (PNG)", fname, url);
+  }catch(e){
+    el("certStatus").style.color = "#a31f2d";
+    el("certStatus").textContent = "⚠️ İndirme başlatılamadı. 'Tam Ekran Belge' butonuna basıp görseli kaydedebilirsiniz.";
+  }
+};
+
+el("btnDownloadPdf").onclick = () => {
+  try{
+    if(!lastCertCanvas) lastCertCanvas = buildCertificateCanvas();
+    const fname = `namaz_akademisi_belge_${safeFileSlug(state.student.name)}.pdf`;
+    const pdfBlob = generatePdfBlobFromCanvas(lastCertCanvas);
+    const url = triggerBlobDownload(pdfBlob, fname);
+    showDownloadFeedback("PDF Belgesi", fname, url);
+  }catch(e){
+    el("certStatus").style.color = "#a31f2d";
+    el("certStatus").textContent = "⚠️ PDF oluşturulamadı. 'Yazdır' butonundan 'PDF olarak kaydet' seçebilirsiniz.";
+  }
+};
+
+el("btnPrintCert").onclick = () => {
+  if(!lastCertCanvas) lastCertCanvas = buildCertificateCanvas();
+  el("printCertImg").src = lastCertCanvas.toDataURL("image/png");
+  setTimeout(() => window.print(), 150);
+};
+
+async function shareCertFile(kind){
+  try{
+    if(!lastCertCanvas) lastCertCanvas = buildCertificateCanvas();
+    const slug = safeFileSlug(state.student.name);
+    const isPdf = kind === "pdf";
+    const blob = isPdf ? generatePdfBlobFromCanvas(lastCertCanvas) : createPngBlobSync(lastCertCanvas);
+    const fname = `namaz_akademisi_belge_${slug}.${isPdf ? 'pdf' : 'png'}`;
+    const mime = isPdf ? "application/pdf" : "image/png";
+    const file = new File([blob], fname, { type: mime });
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      await navigator.share({
+        title: "Namaz Akademisi Katılım Belgesi",
+        text: `${state.student.name || 'Öğrenci'} — Namaz Akademisi Katılım Belgesi`,
+        files: [file]
+      });
+      el("certStatus").style.color = "#0e6c43";
+      el("certStatus").textContent = `✅ ${isPdf ? 'PDF' : 'Görsel (PNG)'} başarıyla paylaşıldı!`;
+    } else {
+      if(isPdf) el("btnDownloadPdf").click();
+      else el("btnDownloadPng").click();
+    }
+  }catch(e){
+    if(e && e.name !== "AbortError"){
+      if(kind === "pdf") el("btnDownloadPdf").click();
+      else el("btnDownloadPng").click();
+    }
+  }
+}
+
+el("btnSharePng").onclick = () => shareCertFile("png");
+el("btnSharePdf").onclick = () => shareCertFile("pdf");
+
+function openProfileModal(allowCancel){
+  el("inName").value = state.student.name || "";
+  el("inClass").value = state.student.cls || "";
+  document.querySelectorAll(".class-chip").forEach(ch => {
+    ch.classList.toggle("active", ch.dataset.cls === state.student.cls);
+  });
+  el("btnCancelProfile").classList.toggle("hidden", !allowCancel);
+  el("profileModal").classList.remove("hidden");
+  setTimeout(() => el("inName").focus(), 100);
+}
+
+el("btnProfile").onclick = () => openProfileModal(true);
+el("btnEditProfile").onclick = () => openProfileModal(true);
+el("btnCancelProfile").onclick = () => el("profileModal").classList.add("hidden");
+
+document.querySelectorAll(".class-chip").forEach(ch => {
+  ch.onclick = () => {
+    el("inClass").value = ch.dataset.cls;
+    document.querySelectorAll(".class-chip").forEach(x => x.classList.remove("active"));
+    ch.classList.add("active");
+  };
+});
+
+el("btnSaveProfile").onclick = () => {
+  const n = el("inName").value.trim();
+  const c = el("inClass").value.trim();
+  if(!n){
+    el("inName").focus();
+    el("inName").style.borderColor = "#c93644";
+    return;
+  }
+  el("inName").style.borderColor = "#cbd9ee";
+  state.student = { name:n, cls:c || "5. Sınıf" };
+  saveState();
+  el("profileModal").classList.add("hidden");
+  renderHome();
+};
+
+el("btnResetAll").onclick = () => {
+  if(confirm("Tüm puanlar sıfırlanacak ve yeni öğrenci girişi açılacak. Onaylıyor musunuz?")){
+    state = { student:{ name:"", cls:"" }, scores:{} };
+    saveState();
+    renderHome();
+    openProfileModal(false);
+  }
+};
+
+loadState();
+renderHome();
+if(!state.student.name){
+  openProfileModal(false);
+}
+
+})();
+</script>
+</body>
+</html>
